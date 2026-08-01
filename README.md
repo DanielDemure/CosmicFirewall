@@ -10,6 +10,7 @@ The hypothesis reframes c as the maximum rate at which the universe can coherent
 #### What this repo contains
 - `hypothesis.md` — the main hypothesis (English, structured, with formalization plan).
 - `docs/2026-07-31-cosmic-firewall-mathematical-framework.md` — v0.2 baseline mathematical and ontological framework.
+- `docs/wiki/` — wiki-source fallback and public navigation pages.
 - `formalization/technical_note.md` — a short technical note and toy derivation (Route A) that sketches how bounds scale and why c appears as a characteristic speed.
 - `references.bib` and `references.md` — starter bibliography.
 - `CONTRIBUTING.md`, `REVIEW_GUIDELINES.md`, `ISSUE_TEMPLATE.md`, `PULL_REQUEST_TEMPLATE.md` — workflow and review structure.
