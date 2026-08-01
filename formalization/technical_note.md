@@ -6,15 +6,24 @@ Show a plausibility sketch connecting quantum speed limits and information bound
 #### Key ingredients (relations)
 1) Margolus–Levitin type bound (max ops/sec per energy E):
 $$
-u_{\max} \le rac{2 E}{\pi \hbar}.$$ 
+u_{\max} \le \frac{2 E}{\pi \hbar}
+$$
 
 2) Bekenstein bound (max entropy S_max for radius R and energy E):
-$$S_{\max} \le rac{2\pi k_B R E}{\hbar c}.$$ 
-Convert to bits: $$N_{\max} \lesssim rac{S_{\max}}{k_B \ln 2} \le rac{2 \pi R E}{\hbar c \ln 2}.$$ 
+$$
+S_{\max} \le \frac{2\pi k_B R E}{\hbar c}
+$$
+
+Convert to bits:
+
+$$
+N_{\max} \lesssim \frac{S_{\max}}{k_B \ln 2} \le \frac{2 \pi R E}{\hbar c \ln 2}
+$$
 
 3) Divide to get ops/sec per bit:
-$$rac{
-u_{\max}}{N_{\max}} \lesssim rac{c \ln 2}{\pi^{2} R}.$$ 
+$$
+\frac{u_{\max}}{N_{\max}} \lesssim \frac{c \ln 2}{\pi^{2} R}
+$$
 
 Interpretation note:
 - The per‑bit update rate scales as c/R times a numerical factor.
