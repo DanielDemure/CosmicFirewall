@@ -1,5 +1,7 @@
 # Review Guide
 
+This page complements the checklist in [REVIEW_GUIDELINES.md](../../REVIEW_GUIDELINES.md) in the repository root.
+
 This project invites critique. Useful review should distinguish between:
 
 - mathematical errors,

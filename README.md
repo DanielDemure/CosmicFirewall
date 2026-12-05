@@ -12,6 +12,8 @@ This repository contains the public baseline, formalization route, review struct
 
 Working hypothesis. Open. Falsifiable in intent. Not a completed derivation.
 
+Current version: **v0.2** (mathematical framework baseline, 2026-07-31). See [CHANGELOG.md](CHANGELOG.md) and the [Version History](docs/wiki/Version-History.md).
+
 The project currently argues for the necessity of a finite causal synchronization bound. The exact numerical value of `c`, the full emergence of Lorentz invariance, and a rigorous quantum measurement model remain open research targets.
 
 ## Core Idea
@@ -26,13 +28,21 @@ The proposed answer is that reality cannot process, synchronize, and decohere ph
 
 ## What This Repository Contains
 
-- `docs/2026-07-31-cosmic-firewall-mathematical-framework.md` - v0.2 mathematical and ontological baseline.
-- `hypothesis.md` - original structured hypothesis.
+- `docs/2026-07-31-cosmic-firewall-mathematical-framework.md` - v0.2 mathematical and ontological baseline (primary document).
+- `hypothesis.md` - original structured hypothesis (v0.1).
 - `formalization/technical_note.md` - Route A toy derivation and scaling sketch.
-- `docs/wiki/` - source-controlled copy of the public wiki pages.
+- `formalization/python_toy_skeleton.py`, `formalization/ops_per_bit.csv`, `formalization/ops_per_bit_plot.png` - toy calculation script and its output (`requirements.txt` lists the plotting dependency).
+- `docs/wiki/` - source-controlled copy of the public wiki pages (Framework Overview, Roadmap, Review Guide, Version History).
+- `docs/index.html` - minimal landing page.
 - `references.bib` - starter bibliography for formal review.
+- `CITATION.cff` - citation metadata.
+- `CHANGELOG.md` - version-by-version changes.
 - `REVIEW_GUIDELINES.md` - how to critique the framework productively.
+- `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` - how to take part.
 - `.github/ISSUE_TEMPLATE.md` and `.github/PULL_REQUEST_TEMPLATE.md` - contribution workflow.
+- `assets/` - images (`cosmic-firewall-hero.png` is used in this README).
+- `archive/` - superseded material kept for the record (see `archive/CosmicFirewall-old-copy/ARCHIVE_NOTE.md`).
+- `SOCIAL_BLURB.md` - short announcement text.
 
 ## Current Claims
 
@@ -57,16 +67,18 @@ Speculative implications are allowed in the project, but they must remain clearl
 
 ## Research Tracks
 
-The current GitHub issues track the main work:
+The open GitHub issues track the main work; the same list is kept in the [Roadmap](docs/wiki/Roadmap.md):
 
-- formalizing the causal consistency inequality;
-- defining the Ontological Singularity more rigorously;
-- separating finitude of `c` from exact-value derivation;
-- operationalizing falsifiability criteria;
-- checking gravitational-wave dispersion constraints;
-- specifying a sequential decoherence model;
-- strengthening the bibliography;
-- preparing a paper-style draft.
+- #3 formalizing the causal consistency inequality;
+- #4 defining the Ontological Singularity more rigorously;
+- #5 separating finitude of `c` from exact-value derivation;
+- #6 operationalizing falsifiability criteria;
+- #7 checking gravitational-wave dispersion constraints;
+- #8 specifying a sequential decoherence model;
+- #9 separating the Demure Fulcrum and quantum-veto material into extended implications;
+- #10 strengthening the bibliography and canonical citation structure;
+- #11 adding version history and changelog;
+- #12 preparing a paper-style draft.
 
 ## How To Review
 

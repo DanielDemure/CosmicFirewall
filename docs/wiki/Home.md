@@ -10,6 +10,8 @@ The project interprets `c` as the observed causal synchronization factor require
 - [Roadmap](Roadmap.md)
 - [Review Guide](Review-Guide.md)
 - [Version History](Version-History.md)
+- [CHANGELOG](../../CHANGELOG.md) (repository root)
+- [README](../../README.md) (repository root)
 
 ## Current Baseline
 
@@ -19,7 +21,7 @@ Primary document:
 
 Status:
 
-- v0.2 working hypothesis;
+- current version: v0.2 working hypothesis (baseline date 2026-07-31);
 - public baseline for formal review;
 - conceptual framework with explicit limitations;
 - issue-tracked path toward mathematical tightening and falsifiability.
