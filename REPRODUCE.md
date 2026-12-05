@@ -4,6 +4,15 @@ Single source of truth for the exact steps. Everything is local and deterministi
 after `pip install`). Verified with **Python 3.13.5** on Linux x86_64 and **matplotlib 3.9.2** (the version recorded
 in the committed PNG).
 
+## 0. Provenance: reconstruction, not historical code
+
+The script that originally produced `formalization/ops_per_bit.csv` and `ops_per_bit_plot.png` was not found
+(searched 2026-12-05). The `routea/` package is a **reconstruction**: it copies the formulas, constants and
+operation order of `formalization/python_toy_skeleton.py`. The CSV is byte-identical (sha256 `a7e46c25...3ade`) to
+the output of the skeleton's own `margolus_levitin_ops` and `bekenstein_bits` over the 4 x 5 (E, R) grid, written
+with Python's `csv` module. That shows the values follow from the skeleton; it does not show how they were
+originally produced. The `v_max` formula of technical note item TN-06 remains an unresolved historical artefact.
+
 ## 1. Start from a clean clone
 
 ```bash
