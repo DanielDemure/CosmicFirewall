@@ -14,6 +14,7 @@ tracked in GitHub issues #3 to #12.
 ## [Unreleased]
 
 ### Added
+- `routeb/`: rule-independent O3 harness (dispersion extraction, doubler exclusion, low-k fit, tolerance δ, pre-registration record with sha256 lock and a required analytic-prediction block, lattice-units-only guard), `docs/o3-harness.md`, tests. No species rule, no physics result.
 - `docs/TERMINOLOGY.md`: symbol names from Emmy Noether's formalisation note v0.1 §0.1, with occurrences of the older repository names; linked from the README and the wiki index.
 - Root `references.bib` replaced by Marie Curie's audited bibliography, then updated from her follow-up audit: 72 entries. `peres1978` was removed (the cited version could not be found; no `.tex` file cited it) and seven verified entries were added; `mermin1984` and `jacobson2004` (metadata checked against Crossref) were added for Emmy Noether's formalisation note v0.3. All other keys are unchanged.
 - `paper/main.tex`: notation macros matching `docs/TERMINOLOGY.md`; section TODOs may mention the new symbol names. Still no paper content or claims.

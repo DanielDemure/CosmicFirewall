@@ -1,0 +1,90 @@
+# O3 harness (`routeb/`): rule-independent groundwork
+
+Status: **code only, nothing run on any species.** Local, not pushed. Companion to
+`docs/route-b-design.md` (O3 candidate) and Emmy Noether's formalisation note v0.2, §4A.
+
+## What it does
+
+`routeb/` extracts the low-k dispersion of one translation-invariant lattice model and fixes,
+**before any two-species run**, the method and the tolerance δ.
+
+1. **Dispersion extraction** (`dispersion.py`). Input: a Bloch matrix function, either a Hermitian
+   H(k) (energies = eigenvalues) or a one-step unitary U(k) = exp(-i ε) (quasi-energies ε, tick 1).
+   The non-negative band connected to k = 0 is tracked by continuity (nearest candidate to a linear
+   extrapolation), not by sorting. A lost branch raises an error. Samples are k = 2π n d / N along
+   an axis, a face diagonal and a body diagonal, on a lattice of linear size N.
+2. **Doubler exclusion.** Any window with k_max > π/2, or any sample with a folded component
+   |k_i| > π/2, is refused. Modes near k_i = π are the naive-discretisation doublers; beyond π/2 the
+   band turns back and the low-k expansion no longer describes it.
+3. **Low-k fit and ka → 0.** Least squares on E² = M² + v0² k² + b k⁴ over |k| ≤ k_max, per
+   direction, and combined (M², v0² shared, one b per direction). v0 = √(coefficient of k²) is the
+   k → 0 limit of the effective speed. The leading correction order n is diagnosed by comparing
+   n = 1…4 (smallest residual); the sign is the sign of b. If n ≠ 2 the compare output warns.
+4. **Tolerance δ** (`tolerance.py`), from calibration runs of **one** model only (so the runs cannot
+   contain an O3 signal):
+
+   ```
+   u_window = max_f |v0(N_ref, f·k_max) − v0_ref| / v0_ref
+   u_N      = max_N |v0(N, k_max)       − v0_ref| / v0_ref
+   u_fp     = Σ_j |w_j|·(2 E_j ε_E + ε_E²) / (2 v0_ref²),  ε_E = 16·eps(float64)·max(1, E_max)
+   δ        = ceil to 3 significant digits of  2 · sqrt(u_window² + u_N² + u_fp²)
+   ```
+   `w_j` are the fixed weights of the linear estimator (a pseudo-inverse row), so `u_fp` is a
+   deterministic worst-case rounding bound, with no random numbers. The coverage factor 2 and the
+   constant 16 are **conventions**, written into the record; Daniel and Edsger may change them
+   before the record is locked, not after. A control run with two identical species is not used:
+   in a deterministic simulation it gives δ = 0 (accepted by Emmy).
+5. **Pre-registration** (`prereg.py`). `calibrate` writes `o3_record.json` (fit window, directions,
+   N values, extrapolation method, δ and its formula, harness source digest) and `o3_record.sha256`
+   (sha256sum format). `compare` **refuses** (exit 2) unless the record exists, the lock exists, the
+   hash matches, the record is schema-valid, single-species and `calibration_only`, the harness
+   source digest is unchanged, and the prediction block below is filled in. Records are never
+   overwritten.
+
+CLI: `python -m routeb calibrate|verify|compare` (see `--help`). `compare` reports the statistic
+`|v0_a − r·v0_b| / (0.5 (v0_a + r·v0_b))` against δ, with r the pre-registered ratio.
+
+## N3: the analytic prediction is pre-registered in the record
+
+The record has a required block `preregistered_prediction` with the keys `model_family`, `rule_id`,
+`predicted_v0_ratio` (v0_a / v0_b, dimensionless, derived analytically from the rule before the run).
+In this patch all three are **null by default**. A record with nulls is valid and lockable, but
+`compare` raises `PredictionNotRegistered` and exits 2. The ratio is read from the locked record
+only; there is no command-line or function override. This patch fills in **no** rule and **no**
+prediction. (The tests use a dummy block labelled `CODE-CHECK-NOT-A-RULE`.) Because the block is
+inside the hash, it has to be written before the lock, i.e. before the first real run.
+
+## N2: lattice units only (binding, tested)
+
+All code works in dimensionless lattice units (a = 1, action unit = 1, tick = 1); v0 is in units of
+a per tick. The core modules contain no SI constant and no speed, no scipy/astropy/pint import and
+no import of `routea` (and so no `routea.bounds`). Inputs are validated as plain finite numbers
+(`plain_float`, numeric square Bloch matrices). `tests/test_routeb_units.py` scans the core sources
+(AST + regex) and fails on SI constant values (speed of light, ħ, h, G, k_B, e, Planck units, …),
+on banned names (`c`, `c0`, `h`, `hbar`, `G`, `kB`, …, `*planck*`, `*speed_of_light*`) and on banned
+imports, and its scanner is itself tested on synthetic violations.
+Any conversion to SI is isolated in `routeb/si_calibration.py` ("CALIBRATION, not a result":
+needs externally supplied a [m] and tau [s]; any c that appears is put in by that step). The core
+never imports it; a test checks the sources and a fresh interpreter's `sys.modules`.
+
+## What the fixtures are
+
+`routeb/fixtures.py` has analytic code checks (naive lattice Dirac 3D/2D, 1D toy, a unitary version
+exp(-i dt H)). Their v0 is known exactly. Recovering it verifies the code. They are **not species,
+not physics results**, and nothing was calibrated on a real species.
+
+Example (code check only): `fixture:dirac_3d:J=1,M=0.3`, defaults k_max = 0.8, windows ×(0.5, 0.75, 1),
+N = 128/192/256: `u_window` = 1.97e-3, `u_N` = 1.39e-4, `u_fp` = 3.0e-14, **δ = 0.00395**; recovered
+v0 = 0.99789 (J = 1). δ is dominated by the window variation, i.e. by higher-order terms of the fixture.
+
+## Limits and what stays open
+
+- **Rule choice (C1/C2/C3) is Daniel's.** No rule, no prediction, no species code in this patch.
+- **C3 needs an update model** (how a species with per-hop cost n_s moves; no H_s or U_s or
+  scheduler is specified). The harness cannot test C3 until that exists.
+- δ is relative and is calibrated on one model; it is assumed to carry over to species with a
+  similar dispersion. Check this with a second calibration if the species differ strongly.
+- The record cannot prove nobody edited it before locking; commit record and lock before the first
+  real run. The digest also ties the record to the exact harness sources: any code change means a
+  new calibration.
+- Model-specific parts (interacting species, phase 2, g(θ) for C1) are out of scope.

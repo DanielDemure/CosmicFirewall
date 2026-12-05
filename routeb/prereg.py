@@ -1,0 +1,262 @@
+"""Pre-registration gate: method/tolerance record + sha256 lock, fail closed.
+
+Order of operations (Edsger's condition, confirmed by Mario):
+  1. ``write_record`` runs a calibration on ONE model and writes
+     ``o3_record.json`` plus ``o3_record.sha256`` (sha256sum format).
+  2. ``compare_species`` refuses to do anything unless the record exists, the
+     lock exists, the locked record carries a non-null analytic prediction (model_family,
+     rule_id, predicted_v0_ratio), sha256(record bytes) equals the lock, the record parses with
+     the expected schema, it states calibration_only with single-species
+     inputs, and the harness source digest equals the one in the record.
+  3. Only then are the two species extracted with the record's settings.
+
+What this does and does not guarantee: the API cannot take two species into a
+calibration, the record attests it, and the hash binds the record. It cannot
+prove that nobody edited the record before locking; commit record and lock
+before the first real run and let the git history show the order.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import platform
+from pathlib import Path
+
+import numpy as np
+
+from . import __version__
+from .dispersion import DOUBLER_GUARD, N_CANDIDATES, BlochModel, directions, extract
+from .tolerance import (DELTA_FORMULA, EXTRAPOLATION, FIT_MODEL, Calibration, Settings,
+                        calibrate, plain_float)
+
+SCHEMA = "routeb-o3-prereg/1"
+RECORD_NAME = "o3_record.json"
+LOCK_NAME = "o3_record.sha256"
+PKG_DIR = Path(__file__).resolve().parent
+
+
+class PreregError(Exception):
+    """Base class: the comparison is refused."""
+
+
+class RecordMissing(PreregError):
+    pass
+
+
+class LockMissing(PreregError):
+    pass
+
+
+class HashMismatch(PreregError):
+    pass
+
+
+class RecordInvalid(PreregError):
+    pass
+
+
+class CodeVersionMismatch(PreregError):
+    pass
+
+
+class RecordExists(PreregError):
+    pass
+
+
+class PredictionNotRegistered(PreregError):
+    """model_family, rule_id or predicted_v0_ratio is null in the locked record."""
+
+
+PREDICTION_KEYS = ("model_family", "rule_id", "predicted_v0_ratio")
+
+
+def make_prediction(model_family=None, rule_id=None, predicted_v0_ratio=None) -> dict:
+    """The pre-registered analytic prediction block (N3). All three may be None.
+
+    ``predicted_v0_ratio`` is v0 of species a divided by v0 of species b (lattice
+    units, dimensionless), derived analytically BEFORE the run from the chosen rule.
+    This harness chooses no rule and fills in nothing.
+    """
+    if model_family is not None and not (isinstance(model_family, str) and model_family.strip()):
+        raise ValueError("model_family must be a non-empty string or None")
+    if rule_id is not None and not (isinstance(rule_id, str) and rule_id.strip()):
+        raise ValueError("rule_id must be a non-empty string or None")
+    if predicted_v0_ratio is not None:
+        if plain_float(predicted_v0_ratio, "predicted_v0_ratio") <= 0:
+            raise ValueError("predicted_v0_ratio must be positive")
+        predicted_v0_ratio = float(predicted_v0_ratio)
+    return {"model_family": model_family, "rule_id": rule_id,
+            "predicted_v0_ratio": predicted_v0_ratio}
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def code_digest():
+    """sha256 over the harness sources (sorted names and bytes of routeb/*.py)."""
+    files = sorted(p.name for p in PKG_DIR.glob("*.py"))
+    hasher = hashlib.sha256()
+    for name in files:
+        hasher.update(name.encode() + b"\0" + (PKG_DIR / name).read_bytes() + b"\0")
+    return hasher.hexdigest(), files
+
+
+def build_record(cal: Calibration, prediction: dict | None = None) -> dict:
+    s = cal.settings
+    prediction = make_prediction() if prediction is None else make_prediction(**prediction)
+    digest, files = code_digest()
+    return {
+        "schema": SCHEMA,
+        "kind": "calibration_record",
+        "created_by": "routeb.prereg.write_record",
+        "calibration_only": True,
+        "calibration_inputs": [{"label": cal.model, "n_species": 1, "dim": cal.dim,
+                                "kind": cal.kind}],
+        "method": {
+            "fit_model": FIT_MODEL,
+            "extrapolation": EXTRAPOLATION,
+            "k_max": s.k_max,
+            "window_factors": list(s.window_factors),
+            "directions": [nm for nm, _ in directions(cal.dim)],
+            "n_values": list(s.n_values),
+            "n_ref": s.n_ref,
+            "dim": cal.dim,
+            "kind": cal.kind,
+            "doubler_guard": DOUBLER_GUARD,
+            "doubler_criterion": "refuse any window with k_max > pi/2 or a sample with |k_i| > pi/2",
+            "leading_n_candidates": list(N_CANDIDATES),
+            "jump_tol": s.jump_tol,
+            "fp_constant": s.fp_constant,
+        },
+        "delta": {
+            "value": cal.delta,
+            "formula": DELTA_FORMULA,
+            "coverage_factor": s.coverage_factor,
+            "raw": float(f"{cal.delta_raw:.6g}"),
+            "components_relative": {k: float(f"{v:.6g}") for k, v in cal.components.items()},
+            "statistic": "|v0_a - r*v0_b| / (0.5*(v0_a + r*v0_b)), r = preregistered_prediction.predicted_v0_ratio",
+        },
+        "preregistered_prediction": prediction,
+        "units": "dimensionless lattice units (a = 1, tick = 1, action unit = 1); no SI quantity enters",
+        "code": {"package": "routeb", "version": __version__, "digest_sha256": digest,
+                 "files": files},
+        "environment_info": {"python": platform.python_version(), "numpy": np.__version__,
+                             "note": "informational, not enforced"},
+    }
+
+
+def record_bytes(record: dict) -> bytes:
+    return (json.dumps(record, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode()
+
+
+def write_record(model: BlochModel, out_dir, settings: Settings = Settings(),
+                 prediction: dict | None = None):
+    """Calibrate on one model, write record + lock. Never overwrites.
+
+    ``prediction`` is the pre-registered analytic prediction block (see make_prediction);
+    None leaves all three fields null, which makes compare_species refuse.
+    """
+    out = Path(out_dir)
+    rec_path, lock_path = out / RECORD_NAME, out / LOCK_NAME
+    if rec_path.exists() or lock_path.exists():
+        raise RecordExists(f"{rec_path} or {lock_path} already exists; records are immutable")
+    cal = calibrate(model, settings)
+    data = record_bytes(build_record(cal, prediction))
+    out.mkdir(parents=True, exist_ok=True)
+    rec_path.write_bytes(data)
+    lock_path.write_text(f"{sha256_bytes(data)}  {RECORD_NAME}\n")
+    return rec_path, lock_path, cal
+
+
+def verify_record(record_path, lock_path) -> tuple:
+    """Return (record dict, sha256) or raise a PreregError. Fail closed."""
+    rec_path, lock_path = Path(record_path), Path(lock_path)
+    if not rec_path.is_file():
+        raise RecordMissing(f"record not found: {rec_path}")
+    if not lock_path.is_file():
+        raise LockMissing(f"lock not found: {lock_path}")
+    data = rec_path.read_bytes()
+    actual = sha256_bytes(data)
+    parts = lock_path.read_text().split()
+    if len(parts) != 2 or len(parts[0]) != 64 or parts[1].lstrip("*") != rec_path.name:
+        raise HashMismatch("lock file is malformed (expected '<sha256>  <record file name>')")
+    if parts[0].lower() != actual:
+        raise HashMismatch(f"record sha256 {actual} does not match lock {parts[0]}")
+    try:
+        rec = json.loads(data)
+        if rec["schema"] != SCHEMA or rec["kind"] != "calibration_record":
+            raise RecordInvalid("unexpected schema/kind")
+        if rec["calibration_only"] is not True:
+            raise RecordInvalid("record is not marked calibration_only")
+        ins = rec["calibration_inputs"]
+        if len(ins) != 1 or any(i.get("n_species") != 1 for i in ins):
+            raise RecordInvalid("calibration must consist of single-species inputs")
+        delta = rec["delta"]["value"]
+        if not (isinstance(delta, (int, float)) and math.isfinite(delta) and delta > 0):
+            raise RecordInvalid("delta must be a positive finite number")
+        m = rec["method"]
+        Settings(k_max=m["k_max"], window_factors=tuple(m["window_factors"]),
+                 n_values=tuple(m["n_values"]), coverage_factor=rec["delta"]["coverage_factor"],
+                 fp_constant=m["fp_constant"], jump_tol=m["jump_tol"]).validate()
+        pred = rec["preregistered_prediction"]
+        if not isinstance(pred, dict) or set(pred) != set(PREDICTION_KEYS):
+            raise RecordInvalid(f"preregistered_prediction must have exactly the keys {PREDICTION_KEYS}")
+        make_prediction(**pred)  # type/range check; nulls allowed here
+        rec["code"]["digest_sha256"], m["dim"], m["kind"], m["n_ref"]
+    except RecordInvalid:
+        raise
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise RecordInvalid(f"record is malformed: {exc!r}") from exc
+    if rec["code"]["digest_sha256"] != code_digest()[0]:
+        raise CodeVersionMismatch("harness sources changed since the record was written; "
+                                  "calibrate again before any real run")
+    return rec, actual
+
+
+def compare_species(model_a: BlochModel, model_b: BlochModel, record_path, lock_path) -> dict:
+    """Compare v0 of two species with the locked method, delta and prediction (fail closed).
+
+    Refuses unless the record verifies AND its preregistered_prediction has a non-null
+    model_family, rule_id and predicted_v0_ratio r (= v0_a / v0_b). The prediction can
+    not be passed in as an argument: it is read from the locked record only.
+    Statistic: |v0_a - r v0_b| / (0.5 (v0_a + r v0_b)).
+    """
+    rec, digest = verify_record(record_path, lock_path)
+    pred = rec["preregistered_prediction"]
+    missing = [k for k in PREDICTION_KEYS if pred[k] is None]
+    if missing:
+        raise PredictionNotRegistered(
+            f"locked record has null {missing}: an analytic prediction (model family, rule, "
+            "predicted v0 ratio) must be pre-registered before a two-species comparison")
+    m = rec["method"]
+    for mod in (model_a, model_b):
+        if mod.dim != m["dim"] or mod.kind != m["kind"]:
+            raise RecordInvalid(f"model {mod.name!r} (dim={mod.dim}, kind={mod.kind}) does not match "
+                                f"the record (dim={m['dim']}, kind={m['kind']})")
+    r = pred["predicted_v0_ratio"]
+    ex = {}
+    for key, mod in (("a", model_a), ("b", model_b)):
+        ex[key] = extract(mod, m["n_ref"], m["k_max"], jump_tol=m["jump_tol"])
+    va, vb = ex["a"].v0, ex["b"].v0
+    stat = abs(va - r * vb) / (0.5 * (va + r * vb))
+    delta = rec["delta"]["value"]
+    warnings = [f"species {k}: leading n = {e.leading_n}, not the specified n = 2"
+                for k, e in ex.items() if not e.n_matches_spec]
+    return {
+        "record_sha256": digest,
+        "delta": delta,
+        "preregistered_prediction": pred,
+        "measured_ratio_a_over_b": va / vb,
+        "statistic": stat,
+        "verdict": "within_delta" if stat <= delta else "exceeds_delta",
+        "species": {k: {"name": e.model, "v0": e.v0, "v0_by_direction": e.v0_by_direction,
+                        "leading_n": e.leading_n, "sign": e.sign,
+                        "sign_by_direction": e.sign_by_direction}
+                    for k, e in ex.items()},
+        "warnings": warnings,
+        "units": "dimensionless lattice units",
+        "note": "tolerance outcome for this model and this rule only; says nothing about nature",
+    }

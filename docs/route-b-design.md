@@ -97,3 +97,5 @@ overclaiming (this is a model, not a test of nature); scope creep towards gravit
 6. Should O3 (universality: do two kinds of fields or excitations on the same substrate share the same `v_0` without
    tuning?) be adopted as a primary observable alongside O1 and O2? Candidate from Emmy Noether; no choice is made
    in this design. Daniel decides.
+
+O3 groundwork (rule-independent numerics and pre-registration gate): see `docs/o3-harness.md`.
