@@ -9,9 +9,15 @@ from routeb.tolerance import Settings, calibrate
 
 SMALL = Settings(n_values=(128, 192))
 CAL = F.dirac_3d(1.0, 0.3)
-DELTA = calibrate(CAL, SMALL).delta  # deterministic: the delta the record will carry
+DELTA = calibrate(CAL, SMALL).delta_ratio  # deterministic: the delta the record will carry
 A, B = F.dirac_3d(1.0, 0.2), F.dirac_3d(1.0, 0.5)
 PRED = 1.0
+
+
+def alt_at(sep, pred=PRED):
+    """Alternative ratio whose RELATIVE separation |alt - pred| / mean(alt, pred) is exactly ``sep``
+    (alt > pred). The guard and the verdict are relative (0023), so tests are written in that unit."""
+    return pred * (1.0 + sep / 2.0) / (1.0 - sep / 2.0)
 
 
 def write(tmp_path, alt_ratio, alt_id="CODE-CHECK-ALTERNATIVE", rule_id="CODE-CHECK-NOT-A-RULE",
@@ -28,9 +34,10 @@ def test_record_has_the_new_fields(tmp_path):
     assert set(r["preregistered_prediction"]) == {
         "model_family", "rule_id", "predicted_v0_ratio", "alternative_rule_id", "alternative_v0_ratio"}
     assert r["delta"]["separation_factor"] == 2.0
-    assert r["delta"]["separation_rule"] == (
-        "compare refuses unless |predicted_v0_ratio - alternative_v0_ratio| "
-        "> separation_factor * value, and rule_id != alternative_rule_id")
+    assert r["delta"]["separation_rule"] == P.SEPARATION_RULE
+    assert r["delta"]["separation_statistic"] == P.SEPARATION_STATISTIC
+    assert "0.5*(alternative_v0_ratio + r)" in r["delta"]["separation_rule"]
+    assert "|predicted_v0_ratio - alternative_v0_ratio|" not in r["delta"]["separation_rule"]
 
 
 @pytest.mark.parametrize("key", ["alternative_rule_id", "alternative_v0_ratio"])
@@ -46,26 +53,27 @@ def test_null_alternative_refuses(tmp_path, key):
 
 
 def test_separation_just_below_two_delta_refuses_just_above_proceeds(tmp_path):
-    below = write(tmp_path / "lo", PRED + 2 * DELTA * 0.999)
+    below = write(tmp_path / "lo", alt_at(2 * DELTA * 0.999))
     with pytest.raises(P.HypothesesNotResolvable, match="not resolvable at this delta"):
         P.compare_species(A, B, *below)
-    above = write(tmp_path / "hi", PRED + 2 * DELTA * 1.001)
+    above = write(tmp_path / "hi", alt_at(2 * DELTA * 1.001))
     out = P.compare_species(A, B, *above)
     assert out["verdict"] == "within_delta"
     assert out["separation"] > out["separation_required"] == pytest.approx(2 * DELTA)
     # direction of the difference does not matter
-    P.compare_species(A, B, *write(tmp_path / "neg", PRED - 2 * DELTA * 1.001))
+    P.compare_species(A, B, *write(tmp_path / "neg", alt_at(-2 * DELTA * 1.001)))
 
 
 def test_exact_boundary_refuses(tmp_path):
     """separation == separation_factor * delta must refuse; only a strictly larger gap proceeds."""
     rec, lock = write(tmp_path / "eq", PRED + 3 * DELTA)
     d = json.loads(rec.read_text())
-    required = d["delta"]["separation_factor"] * d["delta"]["value"]
-    # predicted = R, alternative = 2R is bitwise exact (doubling is exact; Sterbenz).
-    # These ratios are used only to test the guard; they are not a physical prediction.
-    d["preregistered_prediction"]["predicted_v0_ratio"] = required
-    d["preregistered_prediction"]["alternative_v0_ratio"] = 2.0 * required
+    # predicted = 1, alternative = 3 gives relative separation |3 - 1| / 2 = 1 bitwise exactly;
+    # with the (re-locked) value 0.5 and factor 2 the requirement is 2 * 0.5 = 1: equality.
+    # These numbers are used only to test the guard; they are not a physical prediction.
+    d["delta"]["value"] = 0.5
+    d["preregistered_prediction"]["predicted_v0_ratio"] = 1.0
+    d["preregistered_prediction"]["alternative_v0_ratio"] = 3.0
     data = P.record_bytes(d)
     rec.write_bytes(data)
     lock.write_text(f"{P.sha256_bytes(data)}  {rec.name}\n")
@@ -73,7 +81,7 @@ def test_exact_boundary_refuses(tmp_path):
     pred = d["preregistered_prediction"]["predicted_v0_ratio"]
     alt = d["preregistered_prediction"]["alternative_v0_ratio"]
     required = d["delta"]["separation_factor"] * d["delta"]["value"]
-    assert abs(pred - alt) == required
+    assert P.separation_statistic(pred, alt) == required == 1.0
     with pytest.raises(P.HypothesesNotResolvable, match="not resolvable at this delta"):
         P.compare_species(A, B, rec, lock)
 
@@ -124,7 +132,7 @@ def test_weakened_factor_is_refused_even_if_relocked(tmp_path):
 
 def test_separation_factor_is_a_recorded_convention(tmp_path):
     st = Settings(n_values=(128, 192), separation_factor=3.0)
-    delta = calibrate(CAL, st).delta  # same delta: the factor does not enter delta
+    delta = calibrate(CAL, st).delta_ratio  # same delta: the factor does not enter delta
     assert delta == DELTA
     refused = write(tmp_path / "r", PRED + 2.5 * DELTA, settings=st)  # ok for 2, not for 3
     with pytest.raises(P.HypothesesNotResolvable):
@@ -168,8 +176,8 @@ def test_cli_exit_codes(tmp_path, capsys):
 
     cases = {"null": (None, None, cli.EXIT_REFUSED),
              "same_id": ("CODE-CHECK-NOT-A-RULE", 2.0, cli.EXIT_REFUSED),
-             "below": ("CODE-CHECK-ALTERNATIVE", 1 + 2 * DELTA * 0.999, cli.EXIT_REFUSED),
-             "above": ("CODE-CHECK-ALTERNATIVE", 1 + 2 * DELTA * 1.001, 0)}
+             "below": ("CODE-CHECK-ALTERNATIVE", alt_at(2 * DELTA * 0.999), cli.EXIT_REFUSED),
+             "above": ("CODE-CHECK-ALTERNATIVE", alt_at(2 * DELTA * 1.001), 0)}
     for name, (alt_id, ratio, code) in cases.items():
         out = tmp_path / name
         assert cli.main(calibrate_args(out, alt_id, ratio)) == 0

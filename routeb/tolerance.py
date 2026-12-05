@@ -22,6 +22,13 @@ allowance, fp_constant = 16), so |dE_j^2| <= 2 E_j eps_E + eps_E^2 =: err_j, and
 the worst case shift of v0^2 is sum_j |w_j| err_j. This is an eps-scaling bound,
 deterministic and without random numbers.
 
+Two species (0023): the verdict statistic is a relative difference of v0_a and v0_b, so its numerical
+uncertainty contains both species. The record locks delta_ratio = ceil_3sig(sqrt(2) * delta_raw) of the
+ONE calibration model (it assumes the partner is equally noisy). compare calibrates each species
+separately (single-species runs, no v0 comparison) and refuses (DeltaTooSmall) unless the locked
+delta >= ceil_3sig(sqrt(raw_a^2 + raw_b^2)); see RATIO_DELTA_RULE. Calibrating on the noisier species
+always suffices.
+
 coverage_factor = 2 and separation_factor = 2 (separating-power guard, see prereg.py) are
 CONVENTIONS, recorded in the pre-registration record;
 Daniel and Edsger may change it before the record is locked, not after.
@@ -43,6 +50,13 @@ DELTA_FORMULA = (
     "u_fp = sum_j |w_j| * (2 E_j eps_E + eps_E^2) / (2 v0_ref^2), "
     "eps_E = fp_constant * eps_float64 * max(1, E_max); "
     "v0 = combined fit, E^2 = M^2 + v0^2 k^2 + b_dir k^4, N_ref = max(n_values)"
+)
+RATIO_DELTA_RULE = (
+    "delta_ratio = ceil_3sig(sqrt(delta_raw_a^2 + delta_raw_b^2)), delta_raw_x = delta_raw of the "
+    "single-species calibration of species x (the statistic is a relative difference of v0_a and v0_b, "
+    "so the relative uncertainties of both add in quadrature); the locked value is the calibration "
+    "model's ceil_3sig(sqrt(2) * delta_raw), i.e. it assumes the second species is as noisy as the "
+    "calibration model, and compare checks that assumption for both species"
 )
 EXTRAPOLATION = (
     "least squares on E^2 = M^2 + v0^2 k^2 + b_dir k^4 over samples with |k| <= k_max "
@@ -125,11 +139,30 @@ class Calibration:
     v0_ref: float
     components: dict  # u_window, u_N, u_fp (relative)
     delta_raw: float
-    delta: float
+    delta: float  # single-species tolerance; the record locks delta_ratio (below)
     leading_n: int
     n_matches_spec: bool
     sign: str
     v0_spread_directions: float  # diagnostic only, not part of delta
+
+    @property
+    def delta_ratio_raw(self) -> float:
+        """sqrt(2) * delta_raw: the ratio tolerance if the second species is as noisy as this model."""
+        return math.sqrt(2.0) * self.delta_raw
+
+    @property
+    def delta_ratio(self) -> float:
+        """The value locked in the record (RATIO_DELTA_RULE)."""
+        return ceil_sig(self.delta_ratio_raw)
+
+
+def ratio_delta(cal_a: Calibration, cal_b: Calibration) -> tuple:
+    """(raw, delta) accounting for BOTH species of a ratio comparison (RATIO_DELTA_RULE).
+
+    Each Calibration is a single-species run, so this uses no information about v0_a / v0_b.
+    """
+    raw = math.sqrt(cal_a.delta_raw ** 2 + cal_b.delta_raw ** 2)
+    return raw, ceil_sig(raw)
 
 
 def calibrate(model: BlochModel, settings: Settings = Settings()) -> Calibration:
