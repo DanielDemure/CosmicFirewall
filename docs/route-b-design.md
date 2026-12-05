@@ -20,6 +20,13 @@ What would be non-trivial is whether the cone is the *same cone for everyone*:
   (a) front speed emitted by a moving source: does it depend on `u`; (b) dispersion of a moving packet: is
   `E^2 - v_0^2 p^2` invariant (a single rest-mass-like constant) and does an internal clock slow by `gamma(u)`,
   with `v_0` the **measured** `v`. Emergence = (a) independent of `u`, (b) holds, up to `O((k a)^2)` terms.
+* **O3 Universality (CANDIDATE, proposed by Emmy Noether; no choice made — Daniel decides).** In any free lattice
+  model with cubic symmetry, anisotropy vanishes as `O((ka)^2)` and the low-`k` dispersion is
+  `E^2 = m^2 + v_0^2 p^2 + O(a^2 p^4)` (the standard continuum limit of lattice field theory). Passing O1 and O2 is
+  therefore weak evidence: a free cubic lattice is expected to pass. O3 asks something stronger: run two kinds of
+  fields or excitations with *different couplings* on the *same* substrate; do they share the same measured `v_0`
+  without tuning? The generic expectation (plausible) is two different `v_0`. That would be an honest null test of
+  "one invariant speed for everyone". This observable is a candidate only; it is not adopted or rejected here.
 * Secondary: front shape/threshold dependence; group vs front velocity; `v_front <= v_LR` sanity check.
 
 ## 2. Parameter provenance and circularity guard
@@ -44,7 +51,7 @@ Guards (all automated, in CI when built):
 
 2D square lattice, nearest-neighbour coupling, one free (exactly solvable) model, fixed seeds, dimensionless units.
 Pipeline: initial local perturbation -> time evolution -> front extraction (documented threshold, e.g. 1% of peak) ->
-`v(theta)` -> O1; moving-packet runs -> O2. Output: CSV + plots + a pinned-environment REPRODUCE note in the style
+`v(theta)` -> O1; moving-packet runs -> O2; two-species runs -> O3 only if Daniel chooses it. Output: CSV + plots + a pinned-environment REPRODUCE note in the style
 of Route A. Out of scope for phase 1: interactions, gravity, decoherence/measurement, any mapping to SI or to real c.
 
 ## 4. Method options (final model choice is OPEN: Emmy and Daniel decide)
@@ -65,9 +72,11 @@ Recommendation (non-binding): A or B for phase 1, C as control; D only after Dan
 * **Negative control:** a model with deliberately unequal couplings (`Jx != Jy`) must be flagged as anisotropic;
   a model run with a hand-set `c` must trip guard 1.
 * **Pre-registered criteria (thresholds to be set by Emmy/Daniel before running):** the model "fails to show an
-  emergent cone" if `A(k -> 0)` stays above the threshold, or O2(a)/(b) fail beyond tolerance. A pass only says
-  *this model* has an emergent cone; it says nothing about the Cosmic Firewall mechanism unless the model's rate and
-  capacity inputs are tied to that mechanism (open question).
+  emergent cone" if `A(k -> 0)` stays above the threshold, or O2(a)/(b) fail beyond tolerance. A pass on O1/O2 only
+  says *this model* has an emergent cone, and (per Emmy) is weak evidence, because a free cubic lattice is expected
+  to pass. If Daniel adopts O3, the criteria should also require a shared `v_0` across species without tuning; a
+  split into two `v_0` is then a clean null. A pass still says nothing about the Cosmic Firewall mechanism unless
+  the model's rate and capacity inputs are tied to that mechanism (open question).
 * Convergence: repeat for several `L` and `dt`; seeds fixed; results compared with an explicit rtol/atol.
 
 ## 6. Compute size and risks
@@ -85,3 +94,6 @@ overclaiming (this is a model, not a test of nature); scope creep towards gravit
 3. How do node update rate and capacity map to the repo's ML/Bekenstein picture without introducing `c`?
 4. Pass/fail thresholds for `A(k -> 0)` and for the boost checks.
 5. Is a lattice with a preferred frame acceptable as the substrate, or must the substrate itself be frame-free (-> D)?
+6. Should O3 (universality: do two kinds of fields or excitations on the same substrate share the same `v_0` without
+   tuning?) be adopted as a primary observable alongside O1 and O2? Candidate from Emmy Noether; no choice is made
+   in this design. Daniel decides.
