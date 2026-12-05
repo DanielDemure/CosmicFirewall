@@ -127,3 +127,23 @@ def compare(a: list[Row], b: list[Row], rtol: float, atol: float) -> Comparison:
         rtol=rtol,
         atol=atol,
     )
+
+
+# Units of the CSV columns (SI). Kept OUT of the reproduced CSV so its header stays
+# byte-compatible with formalization/ops_per_bit.csv; written as a sidecar instead.
+COLUMN_UNITS = {
+    "E": {"unit": "J", "meaning": "energy"},
+    "R": {"unit": "m", "meaning": "region radius (symbol R is overloaded in the repo; not renamed here)"},
+    "ops": {"unit": "s^-1", "meaning": "Margolus-Levitin bound 2E/(pi hbar), operations per second"},
+    "bits": {"unit": "1 (dimensionless)", "meaning": "Bekenstein bound in bits, 2 pi R E/(hbar c ln2)"},
+    "ops_per_bit": {
+        "unit": "s^-1 per bit",
+        "meaning": "ops / bits: a RATE, not a dimensionless ratio; assumes one operation updates one bit",
+    },
+}
+
+
+def format_units_sidecar() -> str:
+    import json
+
+    return json.dumps(COLUMN_UNITS, indent=2, sort_keys=True, ensure_ascii=True) + "\n"

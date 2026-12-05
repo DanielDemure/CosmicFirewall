@@ -50,7 +50,7 @@ def cmd_sweep(args) -> int:
         sweep.write_csv(rows, args.csv)
         print(f"wrote {args.csv} ({len(rows)} rows)")
     if args.png or args.pdf:
-        plot.save(rows, png=args.png, pdf=args.pdf)
+        plot.save(rows, png=args.png, pdf=args.pdf, units=args.units)
         for p in (args.png, args.pdf):
             if p:
                 print(f"wrote {p}")
@@ -66,6 +66,8 @@ def cmd_reproduce(args) -> int:
     png_path = outdir / "ops_per_bit_plot.png"
     sweep.write_csv(rows, csv_path)
     plot.save(rows, png=png_path, pdf=(outdir / "ops_per_bit_plot.pdf") if args.pdf else None)
+    plot.save(rows, png=outdir / "ops_per_bit_plot_units.png", units=True)
+    (outdir / "ops_per_bit.units.json").write_text(sweep.format_units_sidecar())
     cmp_ = sweep.compare(sweep.read_csv(csv_path), sweep.read_csv(ORIG_CSV), args.rtol, args.atol)
     csv_identical = csv_path.read_bytes() == ORIG_CSV.read_bytes()
     png_identical = png_path.read_bytes() == ORIG_PNG.read_bytes()
@@ -107,6 +109,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--csv", help="write CSV here (default: print to stdout)")
     s.add_argument("--png", help="write PNG plot here")
     s.add_argument("--pdf", help="write PDF plot here")
+    s.add_argument("--units", action="store_true", help="put units in the plot axis labels")
     s.set_defaults(func=cmd_sweep)
 
     r = sub.add_parser("reproduce", help="regenerate the committed CSV/PNG and compare")
