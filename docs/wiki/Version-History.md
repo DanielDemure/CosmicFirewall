@@ -13,7 +13,7 @@ Primary document:
 Main changes:
 
 - reframed `c` as a finite synchronization factor,
-  *Superseded: see README wording (PR #27); the claim that this follows from the relativity principle alone is withdrawn (Pauli P2).*
+  *Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
 - explicitly rejected circular algebraic derivation claims,
 - introduced the Ontological Singularity as a formalization target,
 - identified candidate falsifiability directions,

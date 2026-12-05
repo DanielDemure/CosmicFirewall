@@ -7,7 +7,9 @@ Baseline date: 2026-07-31
 Repository baseline: v0.2 working hypothesis  
 Epistemic status: open, conceptual, falsifiable, and explicitly not a completed derivation of the numerical value of `c`
 
-Note (2026-12-05, PR #27): The public wording of the research question is now in the README. The historical text is left unchanged. Passages marked below are superseded: see README wording (PR #27); the claim that this follows from the relativity principle alone is withdrawn (Pauli P2).
+Note (2026-12-05, PR #27): The public wording of the research question is now in the README. The historical text is left unchanged.
+
+*Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
 
 ## Abstract
 
@@ -176,7 +178,7 @@ It claims:
 
 > A coherent causal universe with finite information capacity and finite update speed requires a finite spatial-temporal synchronization factor. In our universe, that factor is `c`.
 
-*Superseded: see README wording (PR #27); the claim that this follows from the relativity principle alone is withdrawn (Pauli P2).*
+*Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
 
 This shifts the claim from algebraic derivation to ontological necessity.
 
@@ -192,7 +194,7 @@ The core argument:
 
 Conclusion: some finite synchronization factor is a necessary condition for coherent causal reality. The hypothesis identifies the observed invariant speed `c` as the physical expression of that factor, while treating the exact value problem as open.
 
-*Superseded: see README wording (PR #27); the claim that this follows from the relativity principle alone is withdrawn (Pauli P2).*
+*Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
 
 This is analogous to how special relativity postulates invariant `c`. Cosmic Firewall proposes an ontological reason for that postulate: a universe without finite throttling would not produce a stable classical world in which observers can experience ordered causality.
 
@@ -291,8 +293,7 @@ The current mathematical baseline can show:
 - These bounds cannot derive `c` without circularity.
 - A causal-coherence inequality can express why processing and propagation must remain mutually consistent.
 - A finite synchronization factor is necessary for ordered causal experience.
-
-*Superseded: see README wording (PR #27); the claim that this follows from the relativity principle alone is withdrawn (Pauli P2).*
+  *Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
 - Identifying the exact observed value of `c` as the selected synchronization factor remains an open problem.
 
 ## 12. What Cannot Be Shown Yet
@@ -375,7 +376,7 @@ Entanglement: the no-communication theorem prevents entanglement from transmitti
 
 Arbitrary value: the baseline explains why the synchronization factor must be finite, not why the measured numerical value of `c` has its exact value.
 
-*Superseded: see README wording (PR #27); the claim that this follows from the relativity principle alone is withdrawn (Pauli P2).*
+*Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
 
 Unit conventionality: SI values are conventional, but the Planck ratio `l_P / t_P = c` reflects a structural relationship among fundamental constants.
 
