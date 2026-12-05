@@ -100,7 +100,7 @@ rule is right, and it fills in no prediction.
 **Context.** The verdict statistic |v0_a − r·v0_b| / (0.5 (v0_a + r·v0_b)) is a relative difference of two
 extracted speeds, so its numerical uncertainty contains *both* species. Until 0022a δ came from one model and was
 assumed to carry over. Edsger's check (round 3, §4) showed that this is not safe: for the 1D Dirac QCA, δ from
-θ = 0.1 is 3.95e-6, the extraction error of θ = 0.5 is about 9e-5, and the *correct* ratio √(θ cot θ) then ended as
+θ = 0.1 is 3.95e-6, while δ_raw of θ = 0.5 is about 9e-5 (its actual extraction deviation is 4.7e-5), and the *correct* ratio √(θ cot θ) then ended as
 `exceeds_delta` (a correct derivation rejected).
 
 **Options.** (a) a joint calibration on both species; rejected, because `write_record` deliberately takes exactly one
