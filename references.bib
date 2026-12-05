@@ -173,20 +173,8 @@
   archivePrefix = {arXiv}
 }
 
-% NOTE: the v0.2 citation "Peres (1978), On the existence of quantum correlations lacking a joint
-% probability distribution, Lett. Math. Phys. 2(6) 439-442" could NOT be found and conflicts with
-% the journal record (Lett. Math. Phys. 2(6): pp. 435-444 = Biswas & Datta, pp. 445-449 = Bryan et al.).
-% The verified 1978 Peres paper on this subject is the one below. Ask Daniel which work is meant.
-@article{peres1978,
-  author  = {Peres, Asher},
-  title   = {Unperformed experiments have no results},
-  journal = {American Journal of Physics},
-  year    = {1978},
-  volume  = {46},
-  number  = {7},
-  pages   = {745--747},
-  doi     = {10.1119/1.11393}
-}
+% REMOVED 2026-12-05 (Emmy, v0.2): the key peres1978 is deleted. The v0.2/repo citation (LMP 2(6) 439-442, with that title) was not found; the real
+% Peres 1978 (Am. J. Phys. 46, 745, doi 10.1119/1.11393) and Fine 1982 concern Bell/hidden variables, not no-communication. GRW 1980 (ghirardi1980) stays.
 
 @article{wootters1982,
   author  = {Wootters, W. K. and Zurek, W. H.},
@@ -646,8 +634,10 @@
 
 % ===================== (5) Added after Emmy's formalisation note v0.1, sec. 6 =====================
 
-% Photon LIV bound used in Emmy sec. 4.3. Table IV: GRB 090510, n=1, subluminal, 95% one-sided:
-% E_QG,1 > 7.6 E_Pl (PairView), 5.9 (SMM), 5.2 (likelihood); Table V (incl. GRB-intrinsic effects): 1.8 E_Pl.
+% Photon LIV bound used in Emmy sec. 4.3 (values from arXiv v1 text, checked 2026-12-05; see CITATION_AUDIT.md section 2026-12-05 23:00).
+% Tab IV, GRB 090510, n=1, 95% one-sided, E_QG,1 lower limits in E_Pl: subluminal 7.6 (PairView), 5.9 (SMM), 5.2 (likelihood);
+% superluminal 0.56 (PairView), 0.57 (SMM), 11 (likelihood). Tab V (incl. GRB-intrinsic effects, 090510): 1.8 (sub), 3.2 (sup).
+% xi_1 = E_Pl/E_QG,1 in magnitude; |xi_1| = 1 is excluded by a cell only if its limit exceeds 1 E_Pl (not true for every cell).
 @article{vasileiou2013,
   author        = {Vasileiou, V. and Jacholkowska, A. and Piron, F. and Bolmont, J. and Couturier, C. and Granot, J. and Stecker, F. W. and Cohen-Tanugi, J. and Longo, F.},
   title         = {Constraints on {Lorentz} invariance violation from {Fermi}-{Large Area Telescope} observations of gamma-ray bursts},
@@ -809,4 +799,106 @@
   doi           = {10.1088/0143-0807/28/6/011},
   eprint        = {1005.2062},
   archivePrefix = {arXiv}
+}
+
+% ===================== (6) Added 2026-12-05 after Emmy's formalisation note v0.2 (formerly marked with a dagger) =====================
+
+% Verified 2026-12-05: Crossref + INSPIRE-HEP (abstract read). v0.2 claim: percent-level LIV unless fine-tuned. MATCHES the abstract.
+@article{collins2004,
+  author        = {Collins, John and Perez, Alejandro and Sudarsky, Daniel and Urrutia, Luis and Vucetich, Héctor},
+  title         = {Lorentz Invariance and Quantum Gravity: An Additional Fine-Tuning Problem?},
+  journal       = {Physical Review Letters},
+  year          = {2004},
+  volume        = {93},
+  number        = {19},
+  pages         = {191301},
+  doi           = {10.1103/PhysRevLett.93.191301},
+  eprint        = {gr-qc/0403053},
+  archivePrefix = {arXiv}
+}
+
+% Verified 2026-12-05: Crossref + INSPIRE-HEP + full text (arXiv astro-ph/0212190: eta > -7e-8, E_QG > 1e26 GeV for the electron parameter).
+% Note: the constraint is on the ELECTRON Lorentz-violation parameter (Crab synchrotron), not on photon time of flight.
+@article{jacobson2003crab,
+  author        = {Jacobson, T. and Liberati, S. and Mattingly, D.},
+  title         = {A strong astrophysical constraint on the violation of special relativity by quantum gravity},
+  journal       = {Nature},
+  year          = {2003},
+  volume        = {424},
+  number        = {6952},
+  pages         = {1019--1021},
+  doi           = {10.1038/nature01882},
+  eprint        = {astro-ph/0212190},
+  archivePrefix = {arXiv}
+}
+
+% Verified 2026-12-05: Crossref + INSPIRE-HEP. This 2001 paper introduces the dynamical unit timelike vector (aether) but restricts to the antisymmetrised derivative;
+% the full Einstein-aether action with c1..c4 (as constrained by Oost et al.) is Jacobson and Mattingly, PRD 70, 024003 (2004), doi 10.1103/PhysRevD.70.024003 (not added, not cited in v0.2).
+@article{jacobson2001,
+  author        = {Jacobson, Ted and Mattingly, David},
+  title         = {Gravity with a dynamical preferred frame},
+  journal       = {Physical Review D},
+  year          = {2001},
+  volume        = {64},
+  number        = {2},
+  pages         = {024028},
+  doi           = {10.1103/PhysRevD.64.024028},
+  eprint        = {gr-qc/0007031},
+  archivePrefix = {arXiv}
+}
+
+% Verified 2026-12-05: Crossref + INSPIRE-HEP (abstract read: effective speed of light emerges from relevant deformations).
+@article{horava2009,
+  author        = {Ho{\v{r}}ava, Petr},
+  title         = {Quantum gravity at a {Lifshitz} point},
+  journal       = {Physical Review D},
+  year          = {2009},
+  volume        = {79},
+  number        = {8},
+  pages         = {084008},
+  doi           = {10.1103/PhysRevD.79.084008},
+  eprint        = {0901.3775},
+  archivePrefix = {arXiv}
+}
+
+% Verified 2026-12-05: Crossref + INSPIRE-HEP (abstract read: -3e-15 < c_T - 1 < 7e-16 gives |c13| <= 1e-15). Authors: Oost, Mukohyama, Wang.
+@article{oost2018,
+  author        = {Oost, Jacob and Mukohyama, Shinji and Wang, Anzhong},
+  title         = {Constraints on {Einstein}-aether theory after {GW170817}},
+  journal       = {Physical Review D},
+  year          = {2018},
+  volume        = {97},
+  number        = {12},
+  pages         = {124023},
+  doi           = {10.1103/PhysRevD.97.124023},
+  eprint        = {1802.04303},
+  archivePrefix = {arXiv}
+}
+
+% Verified 2026-12-05: Crossref + INSPIRE-HEP (abstract read: GRB polarisation improves sensitivities to Lorentz/CPT violation involving photons by factors of ten to a million; no numbers checked in the body).
+% This is the GRB-polarisation paper (not a fermion-operator paper).
+@article{kostelecky2013grb,
+  author        = {Kosteleck{\'y}, V. Alan and Mewes, Matthew},
+  title         = {Constraints on Relativity Violations from Gamma-Ray Bursts},
+  journal       = {Physical Review Letters},
+  year          = {2013},
+  volume        = {110},
+  number        = {20},
+  pages         = {201601},
+  doi           = {10.1103/PhysRevLett.110.201601},
+  eprint        = {1301.5367},
+  archivePrefix = {arXiv}
+}
+
+% Verified 2026-12-05: arXiv API + full text (arXiv:2603.19020v2, 20 Jul 2026). This is NOT the catalog paper; it is 'GWTC-4.0: Tests of General Relativity. II. Parameterized Tests'.
+% Catalog paper: arXiv:2508.18082, doi 10.3847/2041-8213/ae2c74 (not added). No journal DOI found at the time of checking (arXiv comment: ApJL Focus Issue, resubmitted).
+% Full text: m_g <= 1.92e-23 eV/c^2 (90 percent, alpha = 0 modified dispersion); the paper quotes the re-analysed GWTC-3.0 bound as 2.23e-23 (Table 5), while the GWTC-3 paper itself (PRD 112, 084080, arXiv v3 abstract) says 2.42e-23.
+@misc{lvk2026gwtc4tgr2,
+  author        = {{LIGO Scientific Collaboration} and {Virgo Collaboration} and {KAGRA Collaboration}},
+  title         = {{GWTC-4.0}: Tests of General Relativity. {II}. Parameterized Tests},
+  year          = {2026},
+  eprint        = {2603.19020},
+  archivePrefix = {arXiv},
+  primaryClass  = {gr-qc},
+  note          = {Version 2, 20 July 2026; no journal reference found at time of checking}
 }
