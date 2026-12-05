@@ -33,6 +33,7 @@ The proposed answer is that reality cannot process, synchronize, and decohere ph
 - `formalization/technical_note.md` - Route A toy derivation and scaling sketch.
 - `formalization/python_toy_skeleton.py`, `formalization/ops_per_bit.csv`, `formalization/ops_per_bit_plot.png` - toy calculation script and its output (`requirements.txt` lists the plotting dependency).
 - `docs/wiki/` - source-controlled copy of the public wiki pages (Framework Overview, Roadmap, Review Guide, Version History).
+- `docs/TERMINOLOGY.md` - symbol names (Emmy Noether, formalisation note v0.1, §0.1) and where the older repository names occur.
 - `docs/index.html` - minimal landing page.
 - `references.bib` - starter bibliography for formal review.
 - `CITATION.cff` - citation metadata.

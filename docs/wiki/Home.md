@@ -6,6 +6,7 @@ The project interprets `c` as the observed causal synchronization factor require
 
 ## Start Here
 
+- [Terminology](../TERMINOLOGY.md)
 - [Framework Overview](Framework-Overview.md)
 - [Roadmap](Roadmap.md)
 - [Review Guide](Review-Guide.md)
