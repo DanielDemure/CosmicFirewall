@@ -5,7 +5,7 @@ Nothing here is a result or a decision; decisions stay with the author (Daniel D
 
 - `noether/` - formalisation notes v0.2, v0.3 (kept; superseded by v0.3.3), v0.3.3 (kept; superseded by v0.3.4), and v0.3.4; change lists through v0.3.3 to v0.3.4; GRB→QCA conversion note, script and CSV (Emmy Noether, theory). Responses to earlier Pauli reviews remain under this folder.
 - `pauli/` - independent review of the v0.2 formalisation note (Wolfgang Pauli, reviewer).
-- `curie/` - citation audit (Marie Curie, literature and fact-check). The corrected bibliography is `references.bib` in the repo root.
+- `curie/` - citation audit, AI-review reference check through round 3, GRB LIV sources, and the current 96-entry bibliography (Marie Curie, literature and fact-check). A 72-entry bibliography remains at `references.bib` in the repo root.
 - `ai-reviews/` - blind reviews from Gemini and Claude, a ChatGPT note, the synthesis, and the round-2 prompts. Round-2 answers are added later.
 
 Some files refer to local paths (for example `daniel-intuition/author-intuition-sources-v0.1.md`) that are not part of the repository.
