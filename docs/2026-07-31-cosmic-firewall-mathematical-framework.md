@@ -7,6 +7,10 @@ Baseline date: 2026-07-31
 Repository baseline: v0.2 working hypothesis  
 Epistemic status: open, conceptual, falsifiable, and explicitly not a completed derivation of the numerical value of `c`
 
+Note (2026-12-05, PR #27): The public wording of the research question is now in the README. The historical text is left unchanged.
+
+*Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
+
 ## Abstract
 
 The Cosmic Firewall hypothesis proposes that the speed of light, `c`, is not merely a kinematic speed limit imposed by special relativity, but the maximum information-processing rate, clock rate, or frame-rate constraint of the universe itself.
@@ -174,6 +178,8 @@ It claims:
 
 > A coherent causal universe with finite information capacity and finite update speed requires a finite spatial-temporal synchronization factor. In our universe, that factor is `c`.
 
+*Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
+
 This shifts the claim from algebraic derivation to ontological necessity.
 
 ## 6. Ontological Necessity, Not Numerical Derivation
@@ -187,6 +193,8 @@ The core argument:
 5. That ratio is physically represented by `c`.
 
 Conclusion: some finite synchronization factor is a necessary condition for coherent causal reality. The hypothesis identifies the observed invariant speed `c` as the physical expression of that factor, while treating the exact value problem as open.
+
+*Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
 
 This is analogous to how special relativity postulates invariant `c`. Cosmic Firewall proposes an ontological reason for that postulate: a universe without finite throttling would not produce a stable classical world in which observers can experience ordered causality.
 
@@ -285,6 +293,7 @@ The current mathematical baseline can show:
 - These bounds cannot derive `c` without circularity.
 - A causal-coherence inequality can express why processing and propagation must remain mutually consistent.
 - A finite synchronization factor is necessary for ordered causal experience.
+  *Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
 - Identifying the exact observed value of `c` as the selected synchronization factor remains an open problem.
 
 ## 12. What Cannot Be Shown Yet
@@ -366,6 +375,8 @@ Circular derivation: the framework does not derive `c` algebraically from bounds
 Entanglement: the no-communication theorem prevents entanglement from transmitting usable classical information faster than `c`.
 
 Arbitrary value: the baseline explains why the synchronization factor must be finite, not why the measured numerical value of `c` has its exact value.
+
+*Superseded: see README wording (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
 
 Unit conventionality: SI values are conventional, but the Planck ratio `l_P / t_P = c` reflects a structural relationship among fundamental constants.
 
