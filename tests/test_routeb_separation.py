@@ -27,7 +27,10 @@ def test_record_has_the_new_fields(tmp_path):
     r = json.loads(rec.read_text())
     assert set(r["preregistered_prediction"]) == {
         "model_family", "rule_id", "predicted_v0_ratio", "alternative_rule_id", "alternative_v0_ratio"}
-    assert r["delta"]["separation_factor"] == 2.0 and "separation_rule" in r["delta"]
+    assert r["delta"]["separation_factor"] == 2.0
+    assert r["delta"]["separation_rule"] == (
+        "compare refuses unless |predicted_v0_ratio - alternative_v0_ratio| "
+        "> separation_factor * value, and rule_id != alternative_rule_id")
 
 
 @pytest.mark.parametrize("key", ["alternative_rule_id", "alternative_v0_ratio"])
@@ -193,3 +196,26 @@ def test_compare_checks_record_before_parsing_species(tmp_path, capsys):
            "--record", str(tmp_path / P.RECORD_NAME), "--lock", str(tmp_path / P.LOCK_NAME)]
     assert cli.main(bad) == 1
     assert "ERROR" in capsys.readouterr().err
+
+
+def test_0021_shaped_record_is_outdated(tmp_path, capsys):
+    """A record written by 0021 (no separation_factor / alternative fields) is RecordOutdated."""
+    rec, lock = write(tmp_path, PRED + 3 * DELTA)
+    d = json.loads(rec.read_text())
+    d["preregistered_prediction"].pop("alternative_rule_id")
+    d["preregistered_prediction"].pop("alternative_v0_ratio")
+    d["delta"].pop("separation_factor")
+    d["delta"].pop("separation_rule")
+    data = P.record_bytes(d)
+    rec.write_bytes(data)
+    lock.write_text(f"{P.sha256_bytes(data)}  {rec.name}\n")
+    msg = "record predates the separating-power guard and must be recalibrated"
+    with pytest.raises(P.RecordOutdated, match=msg):
+        P.verify_record(rec, lock)
+    with pytest.raises(P.RecordOutdated, match=msg):
+        P.compare_species(A, B, rec, lock)
+    assert cli.main(["compare", "--species-a", "fixture:dirac_3d:J=1,M=0.2",
+                     "--species-b", "fixture:dirac_3d:J=1,M=0.5",
+                     "--record", str(rec), "--lock", str(lock)]) == cli.EXIT_REFUSED
+    err = capsys.readouterr().err
+    assert "REFUSED (RecordOutdated)" in err and msg in err

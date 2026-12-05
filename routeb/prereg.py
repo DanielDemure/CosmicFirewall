@@ -78,7 +78,11 @@ class HypothesesIdentical(PreregError):
 
 
 class HypothesesNotResolvable(PreregError):
-    """|predicted - alternative| < separation_factor * delta."""
+    """|predicted - alternative| <= separation_factor * delta (equality refuses)."""
+
+
+class RecordOutdated(PreregError):
+    """Record predates the separating-power guard and must be recalibrated."""
 
 
 def _opt_label(value, name):
@@ -158,7 +162,7 @@ def build_record(cal: Calibration, prediction: dict | None = None) -> dict:
             "coverage_factor": s.coverage_factor,
             "separation_factor": s.separation_factor,
             "separation_rule": ("compare refuses unless |predicted_v0_ratio - alternative_v0_ratio| "
-                                ">= separation_factor * value, and rule_id != alternative_rule_id"),
+                                "> separation_factor * value, and rule_id != alternative_rule_id"),
             "raw": float(f"{cal.delta_raw:.6g}"),
             "components_relative": {k: float(f"{v:.6g}") for k, v in cal.components.items()},
             "statistic": "|v0_a - r*v0_b| / (0.5*(v0_a + r*v0_b)), r = preregistered_prediction.predicted_v0_ratio",
@@ -195,6 +199,20 @@ def write_record(model: BlochModel, out_dir, settings: Settings = Settings(),
     return rec_path, lock_path, cal
 
 
+def _predates_separation_guard(rec) -> bool:
+    """True for a 0021-shaped record: no separation_factor and/or no alternative fields."""
+    if not isinstance(rec, dict):
+        return False
+    delta = rec.get("delta")
+    pred = rec.get("preregistered_prediction")
+    if isinstance(delta, dict) and "separation_factor" not in delta:
+        return True
+    if isinstance(pred, dict) and (
+            "alternative_rule_id" not in pred or "alternative_v0_ratio" not in pred):
+        return True
+    return False
+
+
 def verify_record(record_path, lock_path) -> tuple:
     """Return (record dict, sha256) or raise a PreregError. Fail closed."""
     rec_path, lock_path = Path(record_path), Path(lock_path)
@@ -213,6 +231,9 @@ def verify_record(record_path, lock_path) -> tuple:
         rec = json.loads(data)
         if rec["schema"] != SCHEMA or rec["kind"] != "calibration_record":
             raise RecordInvalid("unexpected schema/kind")
+        if _predates_separation_guard(rec):
+            raise RecordOutdated(
+                "record predates the separating-power guard and must be recalibrated")
         if rec["calibration_only"] is not True:
             raise RecordInvalid("record is not marked calibration_only")
         ins = rec["calibration_inputs"]
@@ -231,7 +252,7 @@ def verify_record(record_path, lock_path) -> tuple:
             raise RecordInvalid(f"preregistered_prediction must have exactly the keys {PREDICTION_KEYS}")
         make_prediction(**pred)  # type/range check; nulls allowed here
         rec["code"]["digest_sha256"], m["dim"], m["kind"], m["n_ref"]
-    except RecordInvalid:
+    except (RecordInvalid, RecordOutdated):
         raise
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         raise RecordInvalid(f"record is malformed: {exc!r}") from exc

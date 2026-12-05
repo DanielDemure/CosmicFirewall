@@ -24,6 +24,7 @@ tracked in GitHub issues #3 to #12.
 - `archive/CosmicFirewall-old-copy/` with the files of the old duplicate folder that differed from the root, plus `ARCHIVE_NOTE.md`.
 
 ### Changed
+- `routeb` separating-power guard: the locked `delta.separation_rule` now says compare refuses unless the separation is strictly greater (`>`); a record written by 0021 is refused as `RecordOutdated` ("record predates the separating-power guard and must be recalibrated"), exit 2.
 - `CITATION.cff`: version 0.2, date-released 2026-07-31.
 - README, wiki pages and roadmap aligned (version, structure, issue numbers, terminology); `docs/index.html` text and image path updated.
 - `.github/ISSUE_TEMPLATE.md` and `.github/PULL_REQUEST_TEMPLATE.md` now contain the real template text instead of "moved to .github" stubs.

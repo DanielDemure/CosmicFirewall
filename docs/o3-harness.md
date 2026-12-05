@@ -54,7 +54,7 @@ and lockable, but `compare` raises `PredictionNotRegistered` and exits 2. The va
 locked record only; there is no command-line or function override. No rule and no prediction are filled
 in. (The tests use dummy labels such as `CODE-CHECK-NOT-A-RULE`.) Because the block is inside the hash,
 it has to be written before the lock, i.e. before the first real run. A record written by 0021 (three
-keys) is rejected as `RecordInvalid` (and its code digest no longer matches either): recalibrate.
+prediction keys, no `separation_factor`) is rejected as `RecordOutdated` ("record predates the separating-power guard and must be recalibrated"), exit 2. The check runs before the source-digest comparison.
 
 ## Separating power (0022)
 
