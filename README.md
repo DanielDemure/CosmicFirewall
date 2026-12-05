@@ -4,13 +4,13 @@
 
 Cosmic Firewall is an open research hypothesis about why the universal speed limit `c` is finite.
 
-The research question, in one sentence:
+The research question, in brief:
 
 > Cosmic Firewall investigates whether a specified dynamics of locally interacting quantum information can produce a finite propagation cone and a common effective relativistic causal structure. Finite interaction range and controlled update dynamics can establish propagation constraints. Identifying their observable low-energy limit with `c`, and recovering universal clock behavior and Lorentz symmetry, remain additional model-building requirements.
 
 The numerical value of `c` has not been derived.
 
-This repository contains the public baseline, formalization route, review structure, and issue-tracked roadmap for turning that idea from a conceptual framework into a testable theoretical model.
+This repository contains the public baseline, formalization route, review structure, and issue-tracked roadmap for turning this question into a testable theoretical model.
 
 ## Epistemic Status
 
