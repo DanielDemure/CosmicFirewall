@@ -4,26 +4,27 @@ Status: **design only, nothing is built.** Author: Grace Hopper (SAIS One). For 
 Epistemic frame: a simulation shows what a *chosen model* does. It does not test nature and does not confirm the hypothesis.
 
 ## 1. Primary observable: direction- and frame-independence of the signal speed
+Notation: Emmy Noether's formalisation note v0.1 section 0.1 -- `v` is the maximal signal speed *inside the model* (an output here), `c` the measured invariant speed of SR/GR (never an input), `L` a region radius.
 
 A finite maximal signal speed on its own is **not evidence**. For any local lattice Hamiltonian with bounded
 interactions, Lieb-Robinson bounds already give a finite front speed `v_LR` (also in cellular automata: range/step).
-So "the simulation shows a finite v_max" is a known, built-in property and must not be reported as support.
+So "the simulation shows a finite `v`" is a known, built-in property and must not be reported as support.
 
 What would be non-trivial is whether the cone is the *same cone for everyone*:
 
 * **O1 Anisotropy (primary).** Measure the front speed `v(theta)` of a localized perturbation per lattice direction
-  (axis, diagonal, intermediate angles, 2D minimum). Report `A(k) = (v_max_dir - v_min_dir) / mean(v)` as a function of
+  (axis, diagonal, intermediate angles, 2D minimum). Report `A(k) = (v_dir_max - v_dir_min) / mean(v)` as a function of
   the packet wavenumber `k*a`, and its limit `k -> 0`. Emergence = `A -> 0` as `k*a -> 0` (and with system size).
 * **O2 Frame dependence (primary).** The lattice has a preferred rest frame, and boosts are not a lattice symmetry. So
   the test compares the *same* physics in the lattice frame and for localized excitations moving with drift `u`
   (a) front speed emitted by a moving source: does it depend on `u`; (b) dispersion of a moving packet: is
   `E^2 - v_0^2 p^2` invariant (a single rest-mass-like constant) and does an internal clock slow by `gamma(u)`,
-  with `v_0` the **measured** v_max. Emergence = (a) independent of `u`, (b) holds, up to `O((k a)^2)` terms.
+  with `v_0` the **measured** `v`. Emergence = (a) independent of `u`, (b) holds, up to `O((k a)^2)` terms.
 * Secondary: front shape/threshold dependence; group vs front velocity; `v_front <= v_LR` sanity check.
 
 ## 2. Parameter provenance and circularity guard
 
-`v_max` is **fixed by the input parameters**, not discovered: lattice `v_max ~ a*J/hbar` (spacing `a`, coupling `J`,
+`v` is **fixed by the input parameters**, not discovered: lattice `v_max ~ a*J/hbar` (spacing `a`, coupling `J`,
 O(1) factor from geometry and range), cellular automaton `v = (range * a)/dt`. Dimension, local Hilbert-space size
 (bits per cell), interaction range and lattice geometry set the O(1) factor and the anisotropy. This mirrors the
 Planck-unit identity `l_P/t_P = c`: a speed appears as a ratio of two chosen scales; that is not an explanation of c.
@@ -31,8 +32,8 @@ Planck-unit identity `l_P/t_P = c`: a speed appears as a ratio of two chosen sca
 Guards (all automated, in CI when built):
 1. **No `c` in code or config.** Run in lattice units (`a = 1`, `dt = 1` or `J/hbar = 1`). A static check fails the
    build if `299792458`, a symbol named `c`/`c0`, or Lorentz factors using a hand-set speed appear in the simulation
-   package. `v_max` is an *output* (fitted from fronts); mapping to SI is a separate, post-hoc step.
-2. **Scaling test.** Rescale `a -> lambda*a` and `J -> mu*J` (or `dt`); the measured `v_max` must scale exactly as
+   package. `v` is an *output* (fitted from fronts); mapping to SI is a separate, post-hoc step.
+2. **Scaling test.** Rescale `a -> lambda*a` and `J -> mu*J` (or `dt`); the measured `v` must scale exactly as
    predicted by the formula above (`lambda*mu`). A hidden constant would break the scaling.
 3. **Self-consistent boosts.** Boost parameters use the measured `v_0` of the same run, never SI `c`.
 4. **Capacity and rate per node are inputs.** The Bekenstein bound contains `c` (see `docs/route-a-findings.md` F2), so
