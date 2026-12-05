@@ -9,6 +9,8 @@ PYTHON ?= python3
 VENV   ?= .venv
 PY     := $(VENV)/bin/python
 OUT    ?= output
+# pip version of the verified Route A venv (do not float this).
+PIP_VERSION ?= 25.1.1
 # Pinned sha256 of formalization/ops_per_bit_plot.png (base 9cb0ca3); --strict uses the same value.
 PNG_SHA256 ?= 64d3ea2b9f71ef77b4c639b9c3b461125a8752f176512c229035f320b3adc1d4
 
@@ -16,7 +18,7 @@ PNG_SHA256 ?= 64d3ea2b9f71ef77b4c639b9c3b461125a8752f176512c229035f320b3adc1d4
 
 venv:
 	$(PYTHON) -m venv $(VENV)
-	$(PY) -m pip install --upgrade pip
+	$(PY) -m pip install --upgrade pip==$(PIP_VERSION)
 	$(PY) -m pip install -r requirements-dev.txt
 
 test:

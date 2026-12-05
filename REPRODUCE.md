@@ -18,8 +18,9 @@ git am /path/to/patches/*.patch        # Route A series; expected tree hash: see
 ```bash
 python3 --version                      # expect 3.13.x (verified with 3.13.5)
 python3 -m venv .venv
-.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install --upgrade pip==25.1.1   # version of the verified venv; do not float
 .venv/bin/python -m pip install -r requirements-dev.txt     # exact pins, includes requirements.txt
+.venv/bin/python -m pip --version                       # expect: pip 25.1.1
 ```
 
 ## 3. Run
