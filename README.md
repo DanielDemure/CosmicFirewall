@@ -35,7 +35,7 @@ The proposed answer is that reality cannot process, synchronize, and decohere ph
 - `docs/wiki/` - source-controlled copy of the public wiki pages (Framework Overview, Roadmap, Review Guide, Version History).
 - `docs/TERMINOLOGY.md` - symbol names (Emmy Noether, formalisation note v0.1, §0.1) and where the older repository names occur.
 - `docs/index.html` - minimal landing page.
-- `references.bib` - starter bibliography for formal review.
+- `references.bib` - bibliography (Marie Curie's audit, 64 entries; citation keys of the original eight entries are unchanged).
 - `CITATION.cff` - citation metadata.
 - `CHANGELOG.md` - version-by-version changes.
 - `paper/` - LaTeX skeleton for the paper-style draft (structure only, no content yet; see issue #12).

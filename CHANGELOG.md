@@ -15,6 +15,7 @@ tracked in GitHub issues #3 to #12.
 
 ### Added
 - `docs/TERMINOLOGY.md`: symbol names from Emmy Noether's formalisation note v0.1 §0.1, with occurrences of the older repository names; linked from the README and the wiki index.
+- Root `references.bib` replaced by Marie Curie's audited bibliography (64 entries, existing keys kept stable).
 - `CHANGELOG.md` (this file), issue #11.
 - LaTeX skeleton for the paper-style draft in `paper/` (structure only, no content), issue #12.
 - `archive/CosmicFirewall-old-copy/` with the files of the old duplicate folder that differed from the root, plus `ARCHIVE_NOTE.md`.
