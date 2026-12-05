@@ -18,3 +18,5 @@ Build, from this folder:
 
 Status: not compiled so far (no LaTeX installation was available when this
 skeleton was written).
+
+Notation macros in `main.tex` follow [docs/TERMINOLOGY.md](../docs/TERMINOLOGY.md).

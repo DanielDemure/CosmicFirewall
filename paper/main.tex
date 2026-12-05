@@ -19,8 +19,29 @@
   {\par\medskip\noindent\textbf{Intuition (analogy, not a derivation).}\ \itshape}
   {\par\medskip}
 
-% TODO: formal notation macros (issue #12: "Add formal notation and citation keys");
-% issue #3 needs dimensionally explicit definitions first. None are defined here on purpose.
+% Notation macros only (issue #12). Names and meanings match docs/TERMINOLOGY.md
+% (Emmy Noether, formalisation note v0.1, §0.1). No content or claims.
+% Characteristic radius of a region (old repo name: R). Unit: m.
+\newcommand{\CFL}{L}
+% Energy of the region (see assumption A3 in the note). Unit: J.
+\newcommand{\CFE}{E}
+% Information actually stored in the region. Unit: bit (dimensionless count).
+\newcommand{\CFI}{I}
+% Maximal information / capacity (old repo names: I_{max}, N_{max}). Unit: bit.
+\newcommand{\CFImax}{I_{\max}}
+% Actual rate of elementary operations (old repo name: R_{ops}). Unit: op s^{-1}.
+\newcommand{\CFnu}{\nu}
+% Margolus--Levitin bound on \nu (old repo names: \nu_{max}, u_{max}). Unit: op s^{-1}.
+\newcommand{\CFnuML}{\nu_{\text{ML}}}
+% Bremermann/Lloyd rate (old repo name: R_{max}). Unit: op s^{-1}.
+\newcommand{\CFnuB}{\nu_{\text{B}}}
+% Maximal signal/propagation speed inside the model, a priori unknown (old repo name: v_{max}). Unit: m s^{-1}.
+\newcommand{\CFv}{v}
+% The measured invariant speed of SR/GR. Unit: m s^{-1}.
+\newcommand{\CFc}{c}
+% Processing time and crossing time (old repo names: T_{process}, T_{cross}). Unit: s.
+\newcommand{\CFTproc}{T_{\text{proc}}}
+\newcommand{\CFTcross}{T_{\text{cross}}}
 
 \title{Cosmic Firewall: \todo{final title}}
 \author{Daniel Demure \\ \todo{affiliation, if any}}
