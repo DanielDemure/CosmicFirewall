@@ -1,0 +1,51 @@
+# PROPOSED CI for Route A (not pushed, not active until Daniel merges it).
+# Actions are pinned to exact release tags (verified 2026-12-05); pinning to commit SHAs is recommended
+# before enabling. Python is pinned to the version the reproduction was verified with.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13.5"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install pinned requirements
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Tests
+        run: python -m pytest -v
+
+      - name: Reproduce CSV and plot
+        run: python -m routea reproduce --outdir output --pdf --strict
+
+      - name: Diff against the committed originals
+        run: |
+          cmp output/ops_per_bit.csv formalization/ops_per_bit.csv
+          python -m routea compare output/ops_per_bit.csv formalization/ops_per_bit.csv --rtol 1e-12 --atol 0
+          # PNG: byte-identical only holds with the pinned matplotlib; fail loudly if it drifts.
+          cmp output/ops_per_bit_plot.png formalization/ops_per_bit_plot.png
+
+      - name: Upload reproduced outputs
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: route-a-output
+          path: output/
+          if-no-files-found: ignore
