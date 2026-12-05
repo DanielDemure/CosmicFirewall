@@ -28,3 +28,9 @@ var/
 
 # Visual Studio Code
 .vscode/
+
+# Route A outputs and local environments
+output/
+.venv/
+venv/
+.pytest_cache/
