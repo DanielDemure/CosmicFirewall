@@ -4,6 +4,8 @@
 
 Cosmic Firewall interprets the invariant speed `c` as a finite synchronization factor that prevents physical information processing from outrunning causal coordination.
 
+*Superseded: see README wording (PR #27); the claim that this follows from the relativity principle alone is withdrawn (Pauli P2).*
+
 The framework combines:
 
 - finite information capacity, via the Bekenstein bound,
@@ -14,6 +16,7 @@ The framework combines:
 ## What The Framework Claims
 
 - A coherent causal universe needs a finite synchronization factor.
+  *Superseded: see README wording (PR #27); the claim that this follows from the relativity principle alone is withdrawn (Pauli P2).*
 - In our universe, that factor is identified with the observed invariant speed `c`.
 - `c` can be interpreted as a physical throttling protocol for ordered classical experience.
 

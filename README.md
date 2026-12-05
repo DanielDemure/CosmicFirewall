@@ -28,11 +28,7 @@ The exact numerical value of `c`, the full emergence of Lorentz invariance, and 
 
 Modern physics treats `c` as the invariant speed that structures light cones, causality, relativistic time dilation, and the relation between space and time.
 
-Cosmic Firewall asks a deeper systems question:
-
-> What must be true about reality for any coherent sequence of events to exist at all?
-
-The proposed answer is that reality cannot process, synchronize, and decohere physical information at an infinite rate. A finite universe needs finite information density, finite update speed, and ordered causal propagation. The Cosmic Firewall is the hypothesized physical constraint that prevents causal order from collapsing into simultaneous, unordered possibility.
+The working question is the one stated above: whether a specified dynamics of locally interacting quantum information can produce a finite propagation cone and a common effective relativistic causal structure. Finite interaction range and controlled update dynamics can establish propagation constraints. Identifying their observable low-energy limit with `c`, and recovering universal clock behavior and Lorentz symmetry, remain additional model-building requirements. The relativity principle, or coherent causal order, alone does not yield a finite invariant speed.
 
 ## What This Repository Contains
 
@@ -60,8 +56,8 @@ The framework currently claims:
 
 - bounded physical regions cannot encode infinite information;
 - quantum systems cannot perform distinguishable state transitions at infinite speed;
-- coherent causal order requires a finite relation between spatial separation and temporal update;
-- `c` can be interpreted as the observed synchronization factor that enforces this relation.
+- finite interaction range and controlled update dynamics can establish finite propagation constraints;
+- identifying those constraints with the observed `c`, and recovering Lorentz symmetry, remain additional model-building requirements.
 
 ## Current Non-Claims
 
@@ -72,6 +68,8 @@ The framework does not yet claim:
 - a finished model of quantum measurement or decoherence;
 - experimental confirmation;
 - dependence on consciousness, theology, or speculative extensions.
+
+In its current form, the core makes no prediction beyond special relativity; any new prediction must come from a specified model of interacting species.
 
 Speculative implications are allowed in the project, but they must remain clearly separated from the core physics claim.
 
