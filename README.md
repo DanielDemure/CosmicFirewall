@@ -114,5 +114,8 @@ make verify
 
 Exact steps, expected hashes and tolerances: [`REPRODUCE.md`](REPRODUCE.md). Review notes, units and open points:
 [`docs/route-a-findings.md`](docs/route-a-findings.md). Design sketch for a follow-up simulation (not built):
-[`docs/route-b-design.md`](docs/route-b-design.md). Note: the ratio equals `c*ln2/(pi^2*R)` and `c` enters through the
+[`docs/route-b-design.md`](docs/route-b-design.md). Notation (Emmy Noether's formalisation note v0.1, section 0.1): `L` = radius (repo `R`), `nu_ML` = Margolus-Levitin bound
+(CSV `ops`), `I_max` = Bekenstein capacity (CSV `bits`), `nu_ML/I_max` in op s^-1 bit^-1 (CSV `ops_per_bit`; equals s^-1
+under assumption A4, one operation updates one bit). The CSV header keeps the legacy names.
+Note: the ratio equals `c*ln2/(pi^2*L)` and `c` enters through the
 Bekenstein bound, so this reproduces an identity; it is not a test of the hypothesis.

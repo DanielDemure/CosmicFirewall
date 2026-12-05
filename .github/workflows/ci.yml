@@ -41,6 +41,7 @@ jobs:
           python -m routea compare output/ops_per_bit.csv formalization/ops_per_bit.csv --rtol 1e-12 --atol 0
           # PNG: byte-identical only holds with the pinned matplotlib; fail loudly if it drifts.
           cmp output/ops_per_bit_plot.png formalization/ops_per_bit_plot.png
+          (cd output && sha256sum -c SHA256SUMS)
 
       - name: Upload reproduced outputs
         if: always()

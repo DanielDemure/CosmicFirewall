@@ -27,10 +27,11 @@ python3 -m venv .venv
 ```bash
 make verify          # = pytest + reproduce + byte-level cmp (uses .venv; override with VENV=/path/to/venv)
 # or step by step:
-.venv/bin/python -m pytest -v                                         # expect: 50 passed
+.venv/bin/python -m pytest -v                                         # expect: 72 passed
 .venv/bin/python -m routea reproduce --outdir output --pdf --strict   # expect exit code 0
 cmp output/ops_per_bit.csv formalization/ops_per_bit.csv             # expect no output
 cmp output/ops_per_bit_plot.png formalization/ops_per_bit_plot.png   # expect no output (matplotlib 3.9.2)
+(cd output && sha256sum -c SHA256SUMS)                                # expect: every line OK
 ```
 
 CLI (`python -m routea --help`): `reproduce`, `sweep` (custom grids: `--E`, `--R`, `--E-logspace`, `--R-logspace`,
@@ -47,17 +48,44 @@ CLI (`python -m routea --help`): `reproduce`, `sweep` (custom grids: `--E`, `--R
 | Closed form | `ops_per_bit = c*ln2/(pi^2*R)`, independent of E: exactly 5 distinct values (2.1054572054874e13 ... 2.1054572054874e6) |
 | Determinism | two runs (other cwd, TZ, locale, `SOURCE_DATE_EPOCH`) give identical CSV, PNG and PDF |
 
-Extra outputs of `reproduce`: `ops_per_bit_plot.pdf` (with `--pdf`), `ops_per_bit_plot_units.png` (axis labels with units) and
-`ops_per_bit.units.json` (units sidecar). They are not part of the original files and have no reference to match.
+Outputs of `reproduce` besides the two reproduced files (none of them has an original to match):
+
+| File | Content | In `SHA256SUMS` |
+|---|---|---|
+| `ops_per_bit_extended.csv` | 20 grid rows + toy point (E = 100 J, L = 1 m); closed form `c*ln2/(pi^2*L)` and `rel_dev` per point (all <= 2.3e-16) | yes |
+| `constants.csv` | c, h, hbar (exact and toy-script value), relative difference 6.127e-10, G, ln2, pi, with source | yes |
+| `ops_per_bit_plot_units.png` | plot in Emmy's notation with units | yes |
+| `ops_per_bit_plot.pdf` (`--pdf`) | PDF, no creation date | yes |
+| `ops_per_bit.units.json` | units/symbol sidecar | yes |
+| `metadata.json` | repo HEAD, tree hash, dirty flag, Python/matplotlib/numpy versions, argv | **no** (HEAD changes with every commit or `git am`) |
+
+Expected tree hash of the repo after `git am` of the series on `9cb0ca3`: see `patches/REPORT.md` (also printed in `metadata.json`).
+
+## 4b. Notation (Emmy Noether, formalisation note v0.1, section 0.1)
+
+| Symbol | Meaning | Unit | Repo / CSV name |
+|---|---|---|---|
+| `L` | characteristic radius | m | `R` (CSV `R`) |
+| `nu_ML` | Margolus-Levitin bound | op s^-1 | `u_max`, `nu_max` (CSV `ops`) |
+| `I_max` | Bekenstein capacity | bit | `N_max`, `I_max` (CSV `bits`) |
+| `nu_ML/I_max` | rate per bit | op s^-1 bit^-1 (= s^-1 under **A4**) | CSV `ops_per_bit` |
+| `nu_B` | Bremermann/Lloyd rate | op s^-1 | `R_max` |
+| `v` / `c` | model max speed / measured invariant speed | m s^-1 | `v_max` / `c` |
+
+**A4:** one operation updates one bit. The unit s^-1 per bit of `ops_per_bit` only holds under A4. The CSV header keeps the
+legacy names (byte-identical); the new code uses the symbols above.
 
 ## 5. Strings to copy verbatim
 
-* CSV header (unchanged, no units): `E,R,ops,bits,ops_per_bit`
+* Reproduced CSV header (unchanged, no units): `E,R,ops,bits,ops_per_bit`
+* Extended CSV header: `E_J,L_m,nu_ML_op_per_s,I_max_bit,rate_per_bit_op_per_s_per_bit,closed_form_c_ln2_over_pi2_L,rel_dev,point`
 * Default plot (identical to the original): title `Toy model: ops/sec per bit vs region size R`, x label `R (m)`, y label `ops per bit per second`
-* Units variant y label: `ops per bit per second [s$^{-1}$ per bit]` (mathtext; renders "ops per bit per second [s⁻¹ per bit]"); x label `R (m)`
-* Units: `E` in J, `R` in m, `ops` in s^-1, `bits` dimensionless, `ops_per_bit` in s^-1 per bit (a rate, not a dimensionless ratio).
-  This assumes one operation updates one bit. The symbol `R` is overloaded in the repo and will be renamed by Emmy; it is
-  not renamed here.
+* Plot variant `ops_per_bit_plot_units.png` (matplotlib mathtext source):
+  * title `Toy model: $\nu_{\mathrm{ML}}/I_{\max}$ vs region radius $L$`
+  * x label `L (m)`
+  * y label `$\nu_{\mathrm{ML}}/I_{\max}$ [op s$^{-1}$ bit$^{-1}$] (A4: 1 op = 1 bit update)`
+* Units: `E` in J, `L` (CSV `R`) in m, `nu_ML` (CSV `ops`) in op s^-1, `I_max` (CSV `bits`) a bit count, `ops_per_bit` in
+  op s^-1 bit^-1, equal to s^-1 under assumption **A4** (one operation updates one bit); it is a rate, not a dimensionless ratio.
 
 ## 6. What to recompute independently
 
