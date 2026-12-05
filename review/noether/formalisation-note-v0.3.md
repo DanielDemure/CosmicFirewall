@@ -558,6 +558,8 @@ Closed: Peres reference; `ops_per_bit.csv` provenance; clock (descriptive); test
 
 ## 8. Proposed public wording (for Daniel's approval)
 
+*Superseded: the proposals below were not adopted; the public wording is now in the README (PR #27). The claim that coherent causal order (or the relativity principle) alone requires a finite invariant speed is withdrawn (Pauli P2).*
+
 **Status: PROPOSAL ONLY, pending Daniel's explicit approval.** This note does **not** edit any README or wiki file. Source of the current text: `verify-fresh` clone, `git show 9cb0ca3:README.md` line 7 and `git show 9cb0ca3:docs/wiki/Home.md` line 5; both lines are identical at that clone's HEAD (`2c76ba4`).
 
 **Why a change is proposed (N1).** Both lines say that finite information capacity and finite update rates *require* a finite synchronisation factor. After N1 (§3.5), that is an interpretation layered on the relativity principle, which is a postulate. It is not a derived result.

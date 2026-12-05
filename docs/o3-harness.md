@@ -1,5 +1,7 @@
 # O3 harness (`routeb/`): rule-independent groundwork
 
+Status: the current tests are a consistency check of the harness: they compare the simulation with its own analytic formula. They do not test the model, and no species rule or physical prediction has been filled in.
+
 Status: **code only, nothing run on any species.** Local, not pushed. Companion to
 `docs/route-b-design.md` (O3 candidate) and Emmy Noether's formalisation note v0.2, §4A.
 
