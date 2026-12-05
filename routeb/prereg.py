@@ -69,26 +69,47 @@ class PredictionNotRegistered(PreregError):
     """model_family, rule_id or predicted_v0_ratio is null in the locked record."""
 
 
-PREDICTION_KEYS = ("model_family", "rule_id", "predicted_v0_ratio")
+PREDICTION_KEYS = ("model_family", "rule_id", "predicted_v0_ratio",
+                   "alternative_rule_id", "alternative_v0_ratio")
 
 
-def make_prediction(model_family=None, rule_id=None, predicted_v0_ratio=None) -> dict:
-    """The pre-registered analytic prediction block (N3). All three may be None.
+class HypothesesIdentical(PreregError):
+    """rule_id equals alternative_rule_id: there is no competing hypothesis."""
 
-    ``predicted_v0_ratio`` is v0 of species a divided by v0 of species b (lattice
-    units, dimensionless), derived analytically BEFORE the run from the chosen rule.
-    This harness chooses no rule and fills in nothing.
+
+class HypothesesNotResolvable(PreregError):
+    """|predicted - alternative| < separation_factor * delta."""
+
+
+def _opt_label(value, name):
+    if value is not None and not (isinstance(value, str) and value.strip()):
+        raise ValueError(f"{name} must be a non-empty string or None")
+
+
+def _opt_ratio(value, name):
+    if value is None:
+        return None
+    if plain_float(value, name) <= 0:
+        raise ValueError(f"{name} must be positive")
+    return float(value)
+
+
+def make_prediction(model_family=None, rule_id=None, predicted_v0_ratio=None,
+                    alternative_rule_id=None, alternative_v0_ratio=None) -> dict:
+    """The pre-registered analytic prediction block (N3) with its competing hypothesis.
+
+    All five fields may be None (the default); compare_species then refuses.
+    ``predicted_v0_ratio`` and ``alternative_v0_ratio`` are v0 of species a divided by v0 of
+    species b (lattice units, dimensionless), derived analytically BEFORE the run from the
+    chosen rule and from the competing rule. This harness chooses no rule and fills in nothing.
     """
-    if model_family is not None and not (isinstance(model_family, str) and model_family.strip()):
-        raise ValueError("model_family must be a non-empty string or None")
-    if rule_id is not None and not (isinstance(rule_id, str) and rule_id.strip()):
-        raise ValueError("rule_id must be a non-empty string or None")
-    if predicted_v0_ratio is not None:
-        if plain_float(predicted_v0_ratio, "predicted_v0_ratio") <= 0:
-            raise ValueError("predicted_v0_ratio must be positive")
-        predicted_v0_ratio = float(predicted_v0_ratio)
+    _opt_label(model_family, "model_family")
+    _opt_label(rule_id, "rule_id")
+    _opt_label(alternative_rule_id, "alternative_rule_id")
     return {"model_family": model_family, "rule_id": rule_id,
-            "predicted_v0_ratio": predicted_v0_ratio}
+            "predicted_v0_ratio": _opt_ratio(predicted_v0_ratio, "predicted_v0_ratio"),
+            "alternative_rule_id": alternative_rule_id,
+            "alternative_v0_ratio": _opt_ratio(alternative_v0_ratio, "alternative_v0_ratio")}
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -135,6 +156,9 @@ def build_record(cal: Calibration, prediction: dict | None = None) -> dict:
             "value": cal.delta,
             "formula": DELTA_FORMULA,
             "coverage_factor": s.coverage_factor,
+            "separation_factor": s.separation_factor,
+            "separation_rule": ("compare refuses unless |predicted_v0_ratio - alternative_v0_ratio| "
+                                ">= separation_factor * value, and rule_id != alternative_rule_id"),
             "raw": float(f"{cal.delta_raw:.6g}"),
             "components_relative": {k: float(f"{v:.6g}") for k, v in cal.components.items()},
             "statistic": "|v0_a - r*v0_b| / (0.5*(v0_a + r*v0_b)), r = preregistered_prediction.predicted_v0_ratio",
@@ -200,6 +224,7 @@ def verify_record(record_path, lock_path) -> tuple:
         m = rec["method"]
         Settings(k_max=m["k_max"], window_factors=tuple(m["window_factors"]),
                  n_values=tuple(m["n_values"]), coverage_factor=rec["delta"]["coverage_factor"],
+                 separation_factor=rec["delta"]["separation_factor"],
                  fp_constant=m["fp_constant"], jump_tol=m["jump_tol"]).validate()
         pred = rec["preregistered_prediction"]
         if not isinstance(pred, dict) or set(pred) != set(PREDICTION_KEYS):
@@ -220,8 +245,10 @@ def compare_species(model_a: BlochModel, model_b: BlochModel, record_path, lock_
     """Compare v0 of two species with the locked method, delta and prediction (fail closed).
 
     Refuses unless the record verifies AND its preregistered_prediction has a non-null
-    model_family, rule_id and predicted_v0_ratio r (= v0_a / v0_b). The prediction can
-    not be passed in as an argument: it is read from the locked record only.
+    model_family, rule_id, predicted_v0_ratio r (= v0_a / v0_b), alternative_rule_id
+    and alternative_v0_ratio, the two rule ids differ, and
+    |r - alternative| > separation_factor * delta (equality refuses). The prediction
+    can not be passed in as an argument: it is read from the locked record only.
     Statistic: |v0_a - r v0_b| / (0.5 (v0_a + r v0_b)).
     """
     rec, digest = verify_record(record_path, lock_path)
@@ -230,7 +257,18 @@ def compare_species(model_a: BlochModel, model_b: BlochModel, record_path, lock_
     if missing:
         raise PredictionNotRegistered(
             f"locked record has null {missing}: an analytic prediction (model family, rule, "
-            "predicted v0 ratio) must be pre-registered before a two-species comparison")
+            "predicted v0 ratio) and the competing hypothesis (alternative rule and ratio) must be "
+            "pre-registered before a two-species comparison")
+    delta = rec["delta"]["value"]
+    if pred["rule_id"] == pred["alternative_rule_id"]:
+        raise HypothesesIdentical(
+            f"rule_id and alternative_rule_id are both {pred['rule_id']!r}: no competing hypothesis")
+    separation = abs(pred["predicted_v0_ratio"] - pred["alternative_v0_ratio"])
+    required = rec["delta"]["separation_factor"] * delta
+    if separation <= required:
+        raise HypothesesNotResolvable(
+            f"hypotheses not resolvable at this delta: |predicted - alternative| = {separation:.6g} "
+            f"<= {rec['delta']['separation_factor']:g} * delta = {required:.6g}")
     m = rec["method"]
     for mod in (model_a, model_b):
         if mod.dim != m["dim"] or mod.kind != m["kind"]:
@@ -242,13 +280,14 @@ def compare_species(model_a: BlochModel, model_b: BlochModel, record_path, lock_
         ex[key] = extract(mod, m["n_ref"], m["k_max"], jump_tol=m["jump_tol"])
     va, vb = ex["a"].v0, ex["b"].v0
     stat = abs(va - r * vb) / (0.5 * (va + r * vb))
-    delta = rec["delta"]["value"]
     warnings = [f"species {k}: leading n = {e.leading_n}, not the specified n = 2"
                 for k, e in ex.items() if not e.n_matches_spec]
     return {
         "record_sha256": digest,
         "delta": delta,
         "preregistered_prediction": pred,
+        "separation": separation,
+        "separation_required": required,
         "measured_ratio_a_over_b": va / vb,
         "statistic": stat,
         "verdict": "within_delta" if stat <= delta else "exceeds_delta",

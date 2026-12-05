@@ -22,7 +22,8 @@ allowance, fp_constant = 16), so |dE_j^2| <= 2 E_j eps_E + eps_E^2 =: err_j, and
 the worst case shift of v0^2 is sum_j |w_j| err_j. This is an eps-scaling bound,
 deterministic and without random numbers.
 
-coverage_factor = 2 is a CONVENTION, recorded in the pre-registration record;
+coverage_factor = 2 and separation_factor = 2 (separating-power guard, see prereg.py) are
+CONVENTIONS, recorded in the pre-registration record;
 Daniel and Edsger may change it before the record is locked, not after.
 """
 
@@ -64,6 +65,7 @@ class Settings:
     window_factors: tuple = (0.5, 0.75, 1.0)
     n_values: tuple = (128, 192, 256)
     coverage_factor: float = 2.0
+    separation_factor: float = 2.0
     fp_constant: float = 16.0
     jump_tol: float = 0.05
 
@@ -72,7 +74,7 @@ class Settings:
         return int(max(self.n_values))
 
     def validate(self) -> None:
-        for name in ("k_max", "coverage_factor", "fp_constant", "jump_tol"):
+        for name in ("k_max", "coverage_factor", "separation_factor", "fp_constant", "jump_tol"):
             plain_float(getattr(self, name), name)
         for f in self.window_factors:
             plain_float(f, "window_factors")
@@ -87,6 +89,8 @@ class Settings:
             raise ValueError("need at least two N values")
         if self.coverage_factor <= 0 or self.fp_constant <= 0:
             raise ValueError("coverage_factor and fp_constant must be positive")
+        if self.separation_factor < 1.0:
+            raise ValueError("separation_factor must be >= 1 (a smaller factor would disable the guard)")
 
     def as_dict(self) -> dict:
         d = asdict(self)

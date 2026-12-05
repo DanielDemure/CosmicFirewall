@@ -60,11 +60,17 @@ def build_parser():
     pc.add_argument("--n-values", type=lambda s: tuple(int(x) for x in s.split(",")),
                    default=d.n_values)
     pc.add_argument("--coverage-factor", type=float, default=d.coverage_factor)
+    pc.add_argument("--separation-factor", type=float, default=d.separation_factor,
+                    help="compare needs |predicted - alternative| >= factor * delta (default 2)")
     pc.add_argument("--model-family", default=None,
                     help="pre-registered model family (leave unset until Daniel has chosen a rule)")
     pc.add_argument("--rule-id", default=None, help="pre-registered rule id (e.g. chosen by Daniel)")
     pc.add_argument("--predicted-v0-ratio", type=float, default=None,
                     help="pre-registered analytic prediction v0_a/v0_b (dimensionless)")
+    pc.add_argument("--alternative-rule-id", default=None,
+                    help="pre-registered competing rule id (must differ from --rule-id)")
+    pc.add_argument("--alternative-v0-ratio", type=float, default=None,
+                    help="pre-registered analytic v0_a/v0_b of the competing rule")
     for name in ("verify", "compare"):
         q = sub.add_parser(name, help="check record + lock" if name == "verify"
                            else "compare two species; requires a valid record")
@@ -81,8 +87,10 @@ def main(argv=None) -> int:
     try:
         if args.cmd == "calibrate":
             st = Settings(k_max=args.k_max, window_factors=tuple(args.window_factors),
-                          n_values=tuple(args.n_values), coverage_factor=args.coverage_factor)
-            pred = make_prediction(args.model_family, args.rule_id, args.predicted_v0_ratio)
+                          n_values=tuple(args.n_values), coverage_factor=args.coverage_factor,
+                          separation_factor=args.separation_factor)
+            pred = make_prediction(args.model_family, args.rule_id, args.predicted_v0_ratio,
+                                   args.alternative_rule_id, args.alternative_v0_ratio)
             rec, lock, cal = write_record(parse_species(args.species), args.out_dir, st, pred)
             print(json.dumps({"record": str(rec), "lock": str(lock), "delta": cal.delta,
                               "components_relative": cal.components, "v0_ref": cal.v0_ref}, indent=2))
@@ -93,6 +101,8 @@ def main(argv=None) -> int:
                               "prediction_registered": all(v is not None for v in pred.values()),
                               "preregistered_prediction": pred}))
         else:
+            # Record/lock/digest gate first, so a missing record wins over a bad species spec (exit 2).
+            verify_record(args.record, args.lock)
             out = compare_species(parse_species(args.species_a), parse_species(args.species_b),
                                   args.record, args.lock)
             print(json.dumps(out, indent=2, sort_keys=True))

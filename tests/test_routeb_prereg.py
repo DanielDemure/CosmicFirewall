@@ -10,7 +10,8 @@ from routeb.tolerance import Settings
 
 # Dummy prediction block, for code verification of the gate only. NOT a rule.
 CODE_CHECK_PRED = {"model_family": "code-check-family", "rule_id": "CODE-CHECK-NOT-A-RULE",
-                   "predicted_v0_ratio": 1.0}
+                   "predicted_v0_ratio": 1.0, "alternative_rule_id": "CODE-CHECK-ALTERNATIVE",
+                   "alternative_v0_ratio": 1.5}
 SMALL = Settings(n_values=(128, 192))
 
 
@@ -44,7 +45,7 @@ def test_record_contents_and_roundtrip(rec):
 
 
 def test_ratio_comes_from_the_locked_record(tmp_path):
-    pred = dict(CODE_CHECK_PRED, predicted_v0_ratio=2.0)
+    pred = dict(CODE_CHECK_PRED, predicted_v0_ratio=2.0, alternative_v0_ratio=3.0)
     P.write_record(F.dirac_3d(1.0, 0.3), tmp_path, SMALL, pred)
     paths = (tmp_path / P.RECORD_NAME, tmp_path / P.LOCK_NAME)
     assert P.compare_species(F.dirac_3d(2.0, 0.3), F.dirac_3d(1.0, 0.3), *paths)["verdict"] == "within_delta"
@@ -139,8 +140,7 @@ def test_null_prediction_refuses_each_field(rec, key):
 def test_default_record_has_null_prediction_and_compare_refuses(tmp_path):
     P.write_record(F.dirac_3d(1.0, 0.3), tmp_path, SMALL)  # no prediction given
     r = json.loads((tmp_path / P.RECORD_NAME).read_text())
-    assert r["preregistered_prediction"] == {"model_family": None, "rule_id": None,
-                                             "predicted_v0_ratio": None}
+    assert r["preregistered_prediction"] == dict.fromkeys(P.PREDICTION_KEYS)
     with pytest.raises(P.PredictionNotRegistered):
         P.compare_species(A, B, tmp_path / P.RECORD_NAME, tmp_path / P.LOCK_NAME)
 
@@ -152,7 +152,7 @@ def test_prediction_validation():
         P.make_prediction("", None, None)
     with pytest.raises(TypeError):
         P.make_prediction("fam", "rule", "1.0")
-    assert P.make_prediction() == {"model_family": None, "rule_id": None, "predicted_v0_ratio": None}
+    assert P.make_prediction() == dict.fromkeys(P.PREDICTION_KEYS)
 
 
 def test_code_change_after_calibration_is_refused(rec, monkeypatch):
@@ -190,7 +190,9 @@ def test_cli_roundtrip_and_refusals(tmp_path, capsys):
     assert cli.main(args[:3] + ["--out-dir", str(out2), "--n-values", "128,192",
                                 "--model-family", "code-check-family",
                                 "--rule-id", "CODE-CHECK-NOT-A-RULE",
-                                "--predicted-v0-ratio", "1.0"]) == 0
+                                "--predicted-v0-ratio", "1.0",
+                                "--alternative-rule-id", "CODE-CHECK-ALTERNATIVE",
+                                "--alternative-v0-ratio", "1.5"]) == 0
     rp2, lp2 = str(out2 / P.RECORD_NAME), str(out2 / P.LOCK_NAME)
     ok = cmp_args[:-4] + ["--record", rp2, "--lock", lp2]
     capsys.readouterr()
