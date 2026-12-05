@@ -8,7 +8,9 @@ Order of operations (Edsger's condition, confirmed by Mario):
      rule_id, predicted_v0_ratio), sha256(record bytes) equals the lock, the record parses with
      the expected schema, it states calibration_only with single-species
      inputs, and the harness source digest equals the one in the record.
-  3. Only then are the two species extracted with the record's settings.
+  3. Each species is then calibrated on its own (single-species runs) and compare refuses unless the
+     locked delta accounts for both species (0023, ``DeltaTooSmall``).
+  4. Only then are the two species extracted with the record's settings.
 
 What this does and does not guarantee: the API cannot take two species into a
 calibration, the record attests it, and the hash binds the record. It cannot
@@ -28,8 +30,8 @@ import numpy as np
 
 from . import __version__
 from .dispersion import DOUBLER_GUARD, N_CANDIDATES, BlochModel, directions, extract
-from .tolerance import (DELTA_FORMULA, EXTRAPOLATION, FIT_MODEL, Calibration, Settings,
-                        calibrate, plain_float)
+from .tolerance import (DELTA_FORMULA, EXTRAPOLATION, FIT_MODEL, RATIO_DELTA_RULE, Calibration,
+                        Settings, calibrate, plain_float, ratio_delta)
 
 SCHEMA = "routeb-o3-prereg/1"
 RECORD_NAME = "o3_record.json"
@@ -69,6 +71,18 @@ class PredictionNotRegistered(PreregError):
     """model_family, rule_id or predicted_v0_ratio is null in the locked record."""
 
 
+# The guard uses the SAME statistic as the verdict, evaluated at the hypotheses themselves:
+# data whose ratio v0_a/v0_b equals the alternative give stat = |alt - r| / (0.5 (alt + r)).
+SEPARATION_STATISTIC = "|alternative_v0_ratio - r| / (0.5*(alternative_v0_ratio + r)), r = predicted_v0_ratio"
+SEPARATION_RULE = ("compare refuses unless separation > separation_factor * value, with separation = "
+                   + SEPARATION_STATISTIC + " (the verdict statistic for data exactly at the alternative), "
+                   "and rule_id != alternative_rule_id")
+OUTDATED_0021 = "record predates the separating-power guard and must be recalibrated"
+RATIO_DELTA_CHECK = ("compare refuses unless value >= delta_ratio of the two species: " + RATIO_DELTA_RULE)
+OUTDATED_ABSOLUTE = ("record predates the relative separating-power guard (0023: the guard now uses the "
+                     "verdict statistic, not an absolute difference of ratios, and the locked delta must "
+                     "account for both species) and must be recalibrated")
+
 PREDICTION_KEYS = ("model_family", "rule_id", "predicted_v0_ratio",
                    "alternative_rule_id", "alternative_v0_ratio")
 
@@ -78,11 +92,15 @@ class HypothesesIdentical(PreregError):
 
 
 class HypothesesNotResolvable(PreregError):
-    """|predicted - alternative| <= separation_factor * delta (equality refuses)."""
+    """Relative separation of the two predicted ratios <= separation_factor * delta (equality refuses)."""
+
+
+class DeltaTooSmall(PreregError):
+    """The locked delta is smaller than the numerical uncertainty of the two species together."""
 
 
 class RecordOutdated(PreregError):
-    """Record predates the separating-power guard and must be recalibrated."""
+    """Record predates the current separating-power guard and must be recalibrated."""
 
 
 def _opt_label(value, name):
@@ -96,6 +114,15 @@ def _opt_ratio(value, name):
     if plain_float(value, name) <= 0:
         raise ValueError(f"{name} must be positive")
     return float(value)
+
+
+def separation_statistic(predicted: float, alternative: float) -> float:
+    """Relative separation of two positive ratios, in the units of the verdict statistic.
+
+    Equals the verdict statistic |v0_a - r v0_b| / (0.5 (v0_a + r v0_b)) for data with
+    v0_a / v0_b = ``alternative`` (independent of v0_b), so it is directly comparable with delta.
+    """
+    return abs(alternative - predicted) / (0.5 * (alternative + predicted))
 
 
 def make_prediction(model_family=None, rule_id=None, predicted_v0_ratio=None,
@@ -157,13 +184,16 @@ def build_record(cal: Calibration, prediction: dict | None = None) -> dict:
             "fp_constant": s.fp_constant,
         },
         "delta": {
-            "value": cal.delta,
+            "value": cal.delta_ratio,
+            "single_species_value": cal.delta,
             "formula": DELTA_FORMULA,
             "coverage_factor": s.coverage_factor,
             "separation_factor": s.separation_factor,
-            "separation_rule": ("compare refuses unless |predicted_v0_ratio - alternative_v0_ratio| "
-                                "> separation_factor * value, and rule_id != alternative_rule_id"),
-            "raw": float(f"{cal.delta_raw:.6g}"),
+            "separation_rule": SEPARATION_RULE,
+            "separation_statistic": SEPARATION_STATISTIC,
+            "ratio_delta_rule": RATIO_DELTA_CHECK,
+            "raw": float(f"{cal.delta_ratio_raw:.6g}"),
+            "raw_single_species": float(f"{cal.delta_raw:.6g}"),
             "components_relative": {k: float(f"{v:.6g}") for k, v in cal.components.items()},
             "statistic": "|v0_a - r*v0_b| / (0.5*(v0_a + r*v0_b)), r = preregistered_prediction.predicted_v0_ratio",
         },
@@ -213,6 +243,30 @@ def _predates_separation_guard(rec) -> bool:
     return False
 
 
+def _uses_absolute_separation(rec) -> bool:
+    """True for a 0022/0022a-shaped record, or any record whose locked rule texts differ from this code.
+
+    0022/0022a compared an ABSOLUTE difference of the ratios and did not require delta to account for both
+    species; their records have no ``delta.separation_statistic`` / ``delta.ratio_delta_rule``.
+    A record whose locked text is not the one this code implements has other semantics and is
+    refused the same way.
+    """
+    delta = rec.get("delta") if isinstance(rec, dict) else None
+    if not isinstance(delta, dict):
+        return False
+    return (delta.get("separation_statistic") != SEPARATION_STATISTIC
+            or delta.get("separation_rule") != SEPARATION_RULE
+            or delta.get("ratio_delta_rule") != RATIO_DELTA_CHECK)
+
+
+def _settings_from_record(rec) -> Settings:
+    m, d = rec["method"], rec["delta"]
+    return Settings(k_max=m["k_max"], window_factors=tuple(m["window_factors"]),
+                    n_values=tuple(m["n_values"]), coverage_factor=d["coverage_factor"],
+                    separation_factor=d["separation_factor"], fp_constant=m["fp_constant"],
+                    jump_tol=m["jump_tol"])
+
+
 def verify_record(record_path, lock_path) -> tuple:
     """Return (record dict, sha256) or raise a PreregError. Fail closed."""
     rec_path, lock_path = Path(record_path), Path(lock_path)
@@ -232,8 +286,9 @@ def verify_record(record_path, lock_path) -> tuple:
         if rec["schema"] != SCHEMA or rec["kind"] != "calibration_record":
             raise RecordInvalid("unexpected schema/kind")
         if _predates_separation_guard(rec):
-            raise RecordOutdated(
-                "record predates the separating-power guard and must be recalibrated")
+            raise RecordOutdated(OUTDATED_0021)
+        if _uses_absolute_separation(rec):
+            raise RecordOutdated(OUTDATED_ABSOLUTE)
         if rec["calibration_only"] is not True:
             raise RecordInvalid("record is not marked calibration_only")
         ins = rec["calibration_inputs"]
@@ -243,10 +298,7 @@ def verify_record(record_path, lock_path) -> tuple:
         if not (isinstance(delta, (int, float)) and math.isfinite(delta) and delta > 0):
             raise RecordInvalid("delta must be a positive finite number")
         m = rec["method"]
-        Settings(k_max=m["k_max"], window_factors=tuple(m["window_factors"]),
-                 n_values=tuple(m["n_values"]), coverage_factor=rec["delta"]["coverage_factor"],
-                 separation_factor=rec["delta"]["separation_factor"],
-                 fp_constant=m["fp_constant"], jump_tol=m["jump_tol"]).validate()
+        _settings_from_record(rec).validate()
         pred = rec["preregistered_prediction"]
         if not isinstance(pred, dict) or set(pred) != set(PREDICTION_KEYS):
             raise RecordInvalid(f"preregistered_prediction must have exactly the keys {PREDICTION_KEYS}")
@@ -268,9 +320,11 @@ def compare_species(model_a: BlochModel, model_b: BlochModel, record_path, lock_
     Refuses unless the record verifies AND its preregistered_prediction has a non-null
     model_family, rule_id, predicted_v0_ratio r (= v0_a / v0_b), alternative_rule_id
     and alternative_v0_ratio, the two rule ids differ, and
-    |r - alternative| > separation_factor * delta (equality refuses). The prediction
+    the relative separation |alt - r| / (0.5 (alt + r)) > separation_factor * delta (equality
+    refuses; same statistic and units as the verdict). The prediction
     can not be passed in as an argument: it is read from the locked record only.
-    Statistic: |v0_a - r v0_b| / (0.5 (v0_a + r v0_b)).
+    Statistic: |v0_a - r v0_b| / (0.5 (v0_a + r v0_b)). It also refuses (DeltaTooSmall) unless the
+    locked delta >= ceil_3sig(sqrt(raw_a^2 + raw_b^2)) from single-species calibrations of both species.
     """
     rec, digest = verify_record(record_path, lock_path)
     pred = rec["preregistered_prediction"]
@@ -284,17 +338,29 @@ def compare_species(model_a: BlochModel, model_b: BlochModel, record_path, lock_
     if pred["rule_id"] == pred["alternative_rule_id"]:
         raise HypothesesIdentical(
             f"rule_id and alternative_rule_id are both {pred['rule_id']!r}: no competing hypothesis")
-    separation = abs(pred["predicted_v0_ratio"] - pred["alternative_v0_ratio"])
+    separation = separation_statistic(pred["predicted_v0_ratio"], pred["alternative_v0_ratio"])
     required = rec["delta"]["separation_factor"] * delta
     if separation <= required:
         raise HypothesesNotResolvable(
-            f"hypotheses not resolvable at this delta: |predicted - alternative| = {separation:.6g} "
+            f"hypotheses not resolvable at this delta: relative separation "
+            f"|alternative - predicted| / mean = {separation:.6g} "
             f"<= {rec['delta']['separation_factor']:g} * delta = {required:.6g}")
     m = rec["method"]
     for mod in (model_a, model_b):
         if mod.dim != m["dim"] or mod.kind != m["kind"]:
             raise RecordInvalid(f"model {mod.name!r} (dim={mod.dim}, kind={mod.kind}) does not match "
                                 f"the record (dim={m['dim']}, kind={m['kind']})")
+    # The locked delta must account for BOTH species. Each species is calibrated on its own (single-species
+    # runs, as in write_record); nothing here compares v0_a with v0_b, so this cannot see the outcome.
+    st = _settings_from_record(rec)
+    cal = {"a": calibrate(model_a, st), "b": calibrate(model_b, st)}
+    raw_both, delta_both = ratio_delta(cal["a"], cal["b"])
+    if delta < delta_both:
+        raise DeltaTooSmall(
+            f"locked delta {delta:.6g} does not account for both species: single-species calibrations give "
+            f"delta_raw_a = {cal['a'].delta_raw:.6g}, delta_raw_b = {cal['b'].delta_raw:.6g}, so delta_ratio = "
+            f"{delta_both:.6g} (quadrature). Recalibrate before the lock on the noisier species (larger "
+            f"delta_raw); a refused comparison is not a result")
     r = pred["predicted_v0_ratio"]
     ex = {}
     for key, mod in (("a", model_a), ("b", model_b)):
@@ -309,6 +375,8 @@ def compare_species(model_a: BlochModel, model_b: BlochModel, record_path, lock_
         "preregistered_prediction": pred,
         "separation": separation,
         "separation_required": required,
+        "delta_both_species": delta_both,
+        "delta_raw_by_species": {"a": cal["a"].delta_raw, "b": cal["b"].delta_raw},
         "measured_ratio_a_over_b": va / vb,
         "statistic": stat,
         "verdict": "within_delta" if stat <= delta else "exceeds_delta",

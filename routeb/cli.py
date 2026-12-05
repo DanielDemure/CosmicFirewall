@@ -61,7 +61,8 @@ def build_parser():
                    default=d.n_values)
     pc.add_argument("--coverage-factor", type=float, default=d.coverage_factor)
     pc.add_argument("--separation-factor", type=float, default=d.separation_factor,
-                    help="compare needs |predicted - alternative| >= factor * delta (default 2)")
+                    help="compare needs the relative separation |alt - r| / (0.5 (alt + r)) > factor * delta "
+                         "(default 2, must be >= 1)")
     pc.add_argument("--model-family", default=None,
                     help="pre-registered model family (leave unset until Daniel has chosen a rule)")
     pc.add_argument("--rule-id", default=None, help="pre-registered rule id (e.g. chosen by Daniel)")
