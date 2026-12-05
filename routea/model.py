@@ -1,10 +1,22 @@
 """The Route A toy model, exactly as in ``formalization/python_toy_skeleton.py``.
 
+Symbols follow Emmy Noether's formalisation note v0.1, section 0.1
+(``L`` radius [m], ``I_max`` capacity [bit], ``nu_ML`` Margolus-Levitin bound [op/s],
+``nu_B`` Bremermann rate [op/s], ``v`` model max speed, ``c`` measured invariant speed).
+Mapping to the names used in the repo:
+
+    L        = R          (skeleton, CSV column ``R``)
+    nu_ML    = u_max, nu_max, ``ops``   (CSV column ``ops``)
+    I_max    = N_max, ``bits``          (CSV column ``bits``)
+    nu_ML / I_max = ops/bits = ``ops_per_bit`` (CSV column ``ops_per_bit``)
+    nu_B     = R_max (framework doc, Bremermann)
+
 Formulas (see ``formalization/technical_note.md``):
 
-* Margolus-Levitin: ``ops = 2 E / (pi hbar)``  [1/s]
-* Bekenstein (bits): ``bits = 2 pi R E / (hbar c ln 2)``  [dimensionless]
-* ``ops_per_bit = ops / bits``  [1/s], closed form ``c ln2 / (pi^2 R)``
+* Margolus-Levitin: ``nu_ML = 2 E / (pi hbar)``  [op/s]
+* Bekenstein (bits): ``I_max = 2 pi L E / (hbar c ln 2)``  [bit, dimensionless]
+* ``nu_ML / I_max``  [op s^-1 bit^-1; equals s^-1 under assumption A4: one op updates one bit],
+  closed form ``c ln2 / (pi^2 L)``
 
 The operation order of every expression is kept identical to the skeleton so
 that IEEE-754 results are bit-identical to the committed CSV. The functions
@@ -22,24 +34,34 @@ PI = math.pi
 LN2 = math.log(2)
 
 
-def margolus_levitin_ops(E, hbar=HBAR):
-    """Upper bound on orthogonal state transitions per second, 2E/(pi hbar)."""
+def nu_ML(E, hbar=HBAR):
+    """Margolus-Levitin bound on the op rate, nu_ML = 2E/(pi hbar) [op/s]."""
     return 2 * E / (PI * hbar)
 
 
-def bekenstein_bits(R, E, hbar=HBAR, c=C):
-    """Bekenstein bound converted to bits, 2 pi R E / (hbar c ln 2)."""
-    return (2 * PI * R * E) / (hbar * c * LN2)
+def I_max(L, E, hbar=HBAR, c=C):
+    """Bekenstein capacity in bits, I_max = 2 pi L E / (hbar c ln 2)."""
+    return (2 * PI * L * E) / (hbar * c * LN2)
 
 
-def ops_per_bit_closed_form(R, c=C):
-    """Algebraic result of ML / Bekenstein: c ln2 / (pi^2 R). Independent of E."""
-    return c * LN2 / (PI**2 * R)
+def rate_per_bit_closed_form(L, c=C):
+    """Algebraic result of nu_ML / I_max: c ln2 / (pi^2 L). Independent of E.
+
+    Circularity: c enters through the Bekenstein bound, not through nu_ML.
+    """
+    return c * LN2 / (PI**2 * L)
 
 
-def ops_per_bit(R: float, E: float) -> float:
-    """ML ops divided by Bekenstein bits; ``inf`` if bits is not positive
-    (same guard as the skeleton)."""
-    ops = margolus_levitin_ops(E)
-    bits = bekenstein_bits(R, E)
+def rate_per_bit(L: float, E: float) -> float:
+    """nu_ML / I_max [op s^-1 bit^-1]; ``inf`` if I_max is not positive
+    (same guard as the skeleton). Equals s^-1 under assumption A4."""
+    ops = nu_ML(E)
+    bits = I_max(L, E)
     return ops / bits if bits > 0 else float("inf")
+
+
+# --- legacy names used in the repo / skeleton (kept for parity tests) ---------------------
+margolus_levitin_ops = nu_ML
+bekenstein_bits = I_max
+ops_per_bit_closed_form = rate_per_bit_closed_form
+ops_per_bit = rate_per_bit

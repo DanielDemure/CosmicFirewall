@@ -59,8 +59,9 @@ def test_units_variant_labels_and_default_labels_unchanged(tmp_path):
     ref = plot.build_figure(sweep.sweep()).axes[0]
     assert ref.get_ylabel() == "ops per bit per second"  # original label, byte-compatible plot
     u = plot.build_figure(sweep.sweep(), units=True).axes[0]
-    assert u.get_ylabel() == "ops per bit per second [s$^{-1}$ per bit]"
-    assert u.get_xlabel() == "R (m)"
+    assert u.get_ylabel() == r"$\nu_{\mathrm{ML}}/I_{\max}$ [op s$^{-1}$ bit$^{-1}$] (A4: 1 op = 1 bit update)"
+    assert u.get_xlabel() == "L (m)"
+    assert u.get_title() == r"Toy model: $\nu_{\mathrm{ML}}/I_{\max}$ vs region radius $L$"
     # same data in both variants
     assert _series_hash(plot.build_figure(sweep.sweep(), units=True)) == _series_hash(plot.build_figure(sweep.sweep()))
     out = tmp_path / "u.png"

@@ -8,8 +8,10 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from .model import bekenstein_bits, margolus_levitin_ops
+from .model import I_max, nu_ML
 
+# CSV header: byte-identical to formalization/ops_per_bit.csv (legacy repo names, no units).
+# Symbol mapping (Emmy's notation): R = L, ops = nu_ML, bits = I_max, ops_per_bit = nu_ML/I_max.
 HEADER = ("E", "R", "ops", "bits", "ops_per_bit")
 
 # Grid inferred from formalization/ops_per_bit.csv: 4 energies x 5 radii,
@@ -21,14 +23,33 @@ DEFAULT_R = (1e-6, 1e-4, 1e-2, 1.0, 10.0)  # m
 
 @dataclass(frozen=True)
 class Row:
-    E: float
-    R: float
-    ops: float
-    bits: float
-    ops_per_bit: float
+    """One grid point. Fields use Emmy's symbols; CSV columns keep the legacy repo names."""
+
+    E: float  # J
+    L: float  # m (repo: R)
+    nu_ML: float  # op/s (repo: ops)
+    I_max: float  # bit (repo: bits)
+    rate_per_bit: float  # nu_ML/I_max, op s^-1 bit^-1 (repo: ops_per_bit)
+
+    # legacy aliases
+    @property
+    def R(self) -> float:
+        return self.L
+
+    @property
+    def ops(self) -> float:
+        return self.nu_ML
+
+    @property
+    def bits(self) -> float:
+        return self.I_max
+
+    @property
+    def ops_per_bit(self) -> float:
+        return self.rate_per_bit
 
     def as_tuple(self):
-        return (self.E, self.R, self.ops, self.bits, self.ops_per_bit)
+        return (self.E, self.L, self.nu_ML, self.I_max, self.rate_per_bit)
 
 
 def logspace(lo_exp: float, hi_exp: float, num: int) -> tuple[float, ...]:
@@ -49,11 +70,10 @@ def sweep(E_values=DEFAULT_E, R_values=DEFAULT_R) -> list[Row]:
     """Evaluate the model on the grid, energy-major (outer E, inner R)."""
     rows = []
     for E in E_values:
-        for R in R_values:
-            ops = margolus_levitin_ops(E)
-            bits = bekenstein_bits(R, E)
-            opb = ops / bits if bits > 0 else float("inf")
-            rows.append(Row(E, R, ops, bits, opb))
+        for L in R_values:
+            nu = nu_ML(E)
+            cap = I_max(L, E)
+            rows.append(Row(E, L, nu, cap, nu / cap if cap > 0 else float("inf")))
     return rows
 
 
@@ -129,16 +149,26 @@ def compare(a: list[Row], b: list[Row], rtol: float, atol: float) -> Comparison:
     )
 
 
-# Units of the CSV columns (SI). Kept OUT of the reproduced CSV so its header stays
+# Units and symbols of the CSV columns (SI). Kept OUT of the reproduced CSV so its header stays
 # byte-compatible with formalization/ops_per_bit.csv; written as a sidecar instead.
+# Symbols follow Emmy Noether's formalisation note v0.1, section 0.1.
 COLUMN_UNITS = {
-    "E": {"unit": "J", "meaning": "energy"},
-    "R": {"unit": "m", "meaning": "region radius (symbol R is overloaded in the repo; not renamed here)"},
-    "ops": {"unit": "s^-1", "meaning": "Margolus-Levitin bound 2E/(pi hbar), operations per second"},
-    "bits": {"unit": "1 (dimensionless)", "meaning": "Bekenstein bound in bits, 2 pi R E/(hbar c ln2)"},
+    "E": {"symbol": "E", "unit": "J", "meaning": "energy"},
+    "R": {"symbol": "L", "unit": "m", "meaning": "characteristic radius of the region (repo name R)"},
+    "ops": {
+        "symbol": "nu_ML",
+        "unit": "op s^-1",
+        "meaning": "Margolus-Levitin bound 2E/(pi hbar) (repo names u_max, nu_max)",
+    },
+    "bits": {
+        "symbol": "I_max",
+        "unit": "bit (dimensionless)",
+        "meaning": "Bekenstein capacity 2 pi L E/(hbar c ln2) (repo names N_max, I_max)",
+    },
     "ops_per_bit": {
-        "unit": "s^-1 per bit",
-        "meaning": "ops / bits: a RATE, not a dimensionless ratio; assumes one operation updates one bit",
+        "symbol": "nu_ML/I_max",
+        "unit": "op s^-1 bit^-1 (= s^-1 under assumption A4)",
+        "meaning": "a RATE, not a dimensionless ratio; assumption A4: one operation updates one bit",
     },
 }
 

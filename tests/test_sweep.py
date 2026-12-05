@@ -88,7 +88,8 @@ def test_csv_header_is_byte_compatible_and_units_live_in_sidecar():
 
     side = json.loads(sweep.format_units_sidecar())
     assert set(side) == set(sweep.HEADER)
-    assert side["ops"]["unit"] == "s^-1"
-    assert side["bits"]["unit"].startswith("1")
-    assert side["ops_per_bit"]["unit"] == "s^-1 per bit"
-    assert "one operation updates one bit" in side["ops_per_bit"]["meaning"]
+    assert side["ops"]["unit"] == "op s^-1" and side["ops"]["symbol"] == "nu_ML"
+    assert side["bits"]["unit"].startswith("bit") and side["bits"]["symbol"] == "I_max"
+    assert side["R"]["symbol"] == "L" and side["R"]["unit"] == "m"
+    assert side["ops_per_bit"]["unit"].startswith("op s^-1 bit^-1")
+    assert "A4" in side["ops_per_bit"]["unit"] and "A4" in side["ops_per_bit"]["meaning"]

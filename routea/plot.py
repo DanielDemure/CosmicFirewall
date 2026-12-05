@@ -22,11 +22,12 @@ DPI = 200
 TITLE = "Toy model: ops/sec per bit vs region size R"
 XLABEL = "R (m)"
 YLABEL = "ops per bit per second"
-# Variant with explicit units. ops is s^-1, bits is dimensionless, so ops_per_bit is a RATE
-# in s^-1 per bit (not a dimensionless ratio). Default plot keeps YLABEL (pixel-identical to the
-# committed PNG); the units variant is an additional file.
-YLABEL_UNITS = "ops per bit per second [s$^{-1}$ per bit]"
-XLABEL_UNITS = "R (m)"
+# Variant in Emmy's notation with units (extra file; the default plot stays pixel-identical to the
+# committed PNG). nu_ML is in op/s and I_max in bit, so nu_ML/I_max is a RATE in op s^-1 bit^-1
+# (= s^-1 under assumption A4: one operation updates one bit), not a dimensionless ratio.
+TITLE_UNITS = r"Toy model: $\nu_{\mathrm{ML}}/I_{\max}$ vs region radius $L$"
+XLABEL_UNITS = "L (m)"
+YLABEL_UNITS = r"$\nu_{\mathrm{ML}}/I_{\max}$ [op s$^{-1}$ bit$^{-1}$] (A4: 1 op = 1 bit update)"
 
 PNG_METADATA = {"Software": f"Matplotlib version{mpl.__version__}, https://matplotlib.org/"}
 # CreationDate=None drops the timestamp, which would make the PDF non-deterministic.
@@ -38,8 +39,8 @@ def build_figure(rows, units: bool = False) -> Figure:
     series: dict[float, tuple[list, list]] = {}
     for r in rows:
         xs, ys = series.setdefault(r.E, ([], []))
-        xs.append(r.R)
-        ys.append(r.ops_per_bit)
+        xs.append(r.L)
+        ys.append(r.rate_per_bit)
     with mpl.style.context("default"):
         fig = Figure(figsize=FIGSIZE)
         FigureCanvasAgg(fig)
@@ -48,7 +49,7 @@ def build_figure(rows, units: bool = False) -> Figure:
             ax.loglog(xs, ys, marker="o", label=f"E={E} J")
         ax.set_xlabel(XLABEL_UNITS if units else XLABEL)
         ax.set_ylabel(YLABEL_UNITS if units else YLABEL)
-        ax.set_title(TITLE)
+        ax.set_title(TITLE_UNITS if units else TITLE)
         ax.legend()
         ax.grid(which="both", ls="--", alpha=0.5)
     return fig
