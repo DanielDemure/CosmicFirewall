@@ -4,8 +4,8 @@ authors:
   - family-names: Demure
     given-names: Daniel
 title: "Cosmic Firewall: An information-theoretic synthesis for the ontological necessity of c"
-version: "0.1.0"
-doi: ""
-date-released: "2025-10-26"
+version: "0.2"
+# doi: left empty on purpose; no DOI is recorded in this repository.
+date-released: "2026-07-31"
 license: "CC-BY-4.0"
 url: "https://github.com/DanielDemure/CosmicFirewall"
