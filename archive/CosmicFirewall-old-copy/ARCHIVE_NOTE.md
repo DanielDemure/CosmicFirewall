@@ -24,7 +24,7 @@ trace: files that were identical to the root are in git history at
 | `README.md` | differs (older v0.1-era text) | archived here |
 | `LICENSE` | differs in wording | archived here, **not interpreted** (see below) |
 | `references.bib` | differs | archived here |
-| `formalization/technical_note.md` | differs | archived here |
+| `formalization/technical_note.md` | differs; **CORRUPT – not a source** | archived here, bytes unchanged (see below) |
 
 ## What is unique in the archived files
 
@@ -42,7 +42,13 @@ trace: files that were identical to the root are in git history at
   fields, and a different `note` for `wheeler_itfrombit` ("Conceptual essays
   and lectures" versus "Collected essays and lectures; see various
   sources"). The root file is a superset apart from that note.
-- `formalization/technical_note.md`: same content as the root note, but the
-  LaTeX is damaged (every `\f` of `\frac` was turned into a form-feed
-  character, and `\nu` into a newline). PR #13 fixed this in the root note.
-  Kept only for completeness.
+- `formalization/technical_note.md`: **CORRUPT – not a source.** Do not
+  quote, compile or repair this file. Its bytes are left unchanged. The
+  LaTeX command `\frac` is broken: each `\f` was replaced by a form-feed
+  byte (0x0C), so the text reads as `rac`. There are six 0x0C bytes, on
+  lines 9, 12, 13 (two bytes), 16 and 17. Edsger Dijkstra found this;
+  Mario asked that it be marked here. The repaired file is the root
+  `formalization/technical_note.md` (fixed in PR #13, present at
+  `9cb0ca3`). An earlier wording in this note that `\nu` had been turned
+  into a newline was incorrect (the file contains no `\nu`) and is
+  withdrawn.
