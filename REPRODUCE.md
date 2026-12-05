@@ -25,10 +25,10 @@ python3 -m venv .venv
 ## 3. Run
 
 ```bash
-make verify          # = pytest + reproduce + byte-level cmp (uses .venv; override with VENV=/path/to/venv)
+make verify          # = pytest + reproduce --strict + cmp + PNG sha256 check (uses .venv; override with VENV=/path/to/venv)
 # or step by step:
 .venv/bin/python -m pytest -v                                         # expect: 72 passed
-.venv/bin/python -m routea reproduce --outdir output --pdf --strict   # expect exit code 0
+.venv/bin/python -m routea reproduce --outdir output --pdf --strict   # expect exit code 0 (CSV byte-identical AND PNG sha256 64d3ea2b9f71ef77b4c639b9c3b461125a8752f176512c229035f320b3adc1d4)
 cmp output/ops_per_bit.csv formalization/ops_per_bit.csv             # expect no output
 cmp output/ops_per_bit_plot.png formalization/ops_per_bit_plot.png   # expect no output (matplotlib 3.9.2)
 (cd output && sha256sum -c SHA256SUMS)                                # expect: every line OK

@@ -1,5 +1,6 @@
 """CLI smoke tests (in-process via main(), plus one subprocess for ``python -m``)."""
 
+from pathlib import Path
 import subprocess
 import sys
 
@@ -62,3 +63,41 @@ def test_python_dash_m_entry_point(tmp_path):
     )
     assert p.returncode == 0, p.stderr
     assert "-> OK" in p.stdout
+
+
+def test_strict_requires_pinned_png_hash(tmp_path):
+    from routea import artifacts
+
+    assert cli.main(["reproduce", "--outdir", str(tmp_path), "--strict"]) == 0
+    assert artifacts.sha256_file(tmp_path / "ops_per_bit_plot.png") == artifacts.PNG_SHA256
+    assert artifacts.sha256_file(tmp_path / "ops_per_bit.csv") == artifacts.CSV_SHA256
+
+
+def test_strict_fails_when_png_hash_differs(tmp_path, monkeypatch, capsys):
+    from routea import artifacts, plot
+
+    def fake_save(rows, png=None, pdf=None, units=False):
+        for path in (png, pdf):
+            if path:
+                Path(path).write_bytes(b"not-the-pinned-png")
+
+    monkeypatch.setattr(plot, "save", fake_save)
+    rc = cli.main(["reproduce", "--outdir", str(tmp_path), "--strict"])
+    err = capsys.readouterr().err
+    assert rc == 1
+    assert artifacts.PNG_SHA256 in err
+    assert "png sha256" in err
+    # without --strict a PNG mismatch is informational, not a failure
+    rc2 = cli.main(["reproduce", "--outdir", str(tmp_path / "loose")])
+    assert rc2 == 0
+
+
+def test_strict_errors_helper_on_good_and_bad_files(tmp_path):
+    from routea import artifacts
+
+    assert cli.main(["reproduce", "--outdir", str(tmp_path)]) == 0
+    assert artifacts.strict_errors(tmp_path / "ops_per_bit.csv", tmp_path / "ops_per_bit_plot.png") == []
+    bad = tmp_path / "bad.png"
+    bad.write_bytes(b"nope")
+    msgs = artifacts.strict_errors(tmp_path / "ops_per_bit.csv", bad)
+    assert len(msgs) == 1 and msgs[0].startswith("png sha256")

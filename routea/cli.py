@@ -7,7 +7,7 @@ import hashlib
 import sys
 from pathlib import Path
 
-from . import extended, plot, regime, sweep
+from . import artifacts, extended, plot, regime, sweep
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ORIG_CSV = REPO_ROOT / "formalization" / "ops_per_bit.csv"
@@ -86,9 +86,12 @@ def cmd_reproduce(args) -> int:
     print(f"png byte-identical:   {png_identical}  (informational; depends on matplotlib version)")
     if not cmp_.ok:
         return 1
-    if args.strict and not csv_identical:
-        print("strict: csv is not byte-identical to the original", file=sys.stderr)
-        return 1
+    if args.strict:
+        errors = artifacts.strict_errors(csv_path, png_path)
+        for msg in errors:
+            print(f"strict: {msg}", file=sys.stderr)
+        if errors:
+            return 1
     return 0
 
 
@@ -122,7 +125,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--rtol", type=float, default=DEFAULT_RTOL)
     r.add_argument("--atol", type=float, default=DEFAULT_ATOL)
     r.add_argument("--pdf", action="store_true", help="also write a PDF")
-    r.add_argument("--strict", action="store_true", help="also require a byte-identical CSV")
+    r.add_argument("--strict", action="store_true",
+                   help="also require a byte-identical CSV and the pinned PNG sha256 "
+                        "(64d3ea2b9f71ef77b4c639b9c3b461125a8752f176512c229035f320b3adc1d4)")
     r.set_defaults(func=cmd_reproduce)
 
     c = sub.add_parser("compare", help="compare two CSV files within a tolerance")
