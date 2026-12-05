@@ -32,7 +32,7 @@ The proposed answer is that reality cannot process, synchronize, and decohere ph
 - `docs/wiki/` - source-controlled copy of the public wiki pages.
 - `references.bib` - starter bibliography for formal review.
 - `REVIEW_GUIDELINES.md` - how to critique the framework productively.
-- `.github/ISSUE_TEMPLATE/` and `PULL_REQUEST_TEMPLATE.md` - contribution workflow.
+- `.github/ISSUE_TEMPLATE.md` and `.github/PULL_REQUEST_TEMPLATE.md` - contribution workflow.
 
 ## Current Claims
 
