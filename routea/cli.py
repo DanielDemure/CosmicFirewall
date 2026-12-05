@@ -7,7 +7,7 @@ import hashlib
 import sys
 from pathlib import Path
 
-from . import plot, regime, sweep
+from . import extended, plot, regime, sweep
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ORIG_CSV = REPO_ROOT / "formalization" / "ops_per_bit.csv"
@@ -68,6 +68,11 @@ def cmd_reproduce(args) -> int:
     plot.save(rows, png=png_path, pdf=(outdir / "ops_per_bit_plot.pdf") if args.pdf else None)
     plot.save(rows, png=outdir / "ops_per_bit_plot_units.png", units=True)
     (outdir / "ops_per_bit.units.json").write_text(sweep.format_units_sidecar())
+    (outdir / "ops_per_bit_extended.csv").write_text(extended.format_extended_csv())
+    (outdir / "constants.csv").write_text(extended.format_constants_csv())
+    extended.write_metadata(outdir / "metadata.json", REPO_ROOT)
+    stable = [p.name for p in outdir.iterdir() if p.name not in ("metadata.json", "SHA256SUMS")]
+    extended.write_sha256sums(outdir, stable)
     cmp_ = sweep.compare(sweep.read_csv(csv_path), sweep.read_csv(ORIG_CSV), args.rtol, args.atol)
     csv_identical = csv_path.read_bytes() == ORIG_CSV.read_bytes()
     png_identical = png_path.read_bytes() == ORIG_PNG.read_bytes()

@@ -16,7 +16,9 @@ def _run(outdir, cwd, extra_env):
         [sys.executable, "-m", "routea", "reproduce", "--outdir", str(outdir), "--pdf"],
         cwd=cwd, env=env, check=True, capture_output=True, text=True,
     )
-    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(outdir.iterdir())}
+    # metadata.json holds git HEAD / argv / platform and is deliberately not hash-stable
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(outdir.iterdir()) if p.name != "metadata.json"}
 
 
 def test_two_runs_identical_across_environments(tmp_path):
@@ -25,7 +27,8 @@ def test_two_runs_identical_across_environments(tmp_path):
     other.mkdir()
     b = _run(tmp_path / "b", other, {"TZ": "Asia/Tokyo", "LC_ALL": "C.UTF-8", "SOURCE_DATE_EPOCH": "1700000000"})
     assert set(a) == {"ops_per_bit.csv", "ops_per_bit_plot.png", "ops_per_bit_plot.pdf",
-                      "ops_per_bit_plot_units.png", "ops_per_bit.units.json"}
+                      "ops_per_bit_plot_units.png", "ops_per_bit.units.json",
+                      "ops_per_bit_extended.csv", "constants.csv", "SHA256SUMS"}
     assert a == b
 
 
