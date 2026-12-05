@@ -37,6 +37,7 @@ The proposed answer is that reality cannot process, synchronize, and decohere ph
 - `references.bib` - starter bibliography for formal review.
 - `CITATION.cff` - citation metadata.
 - `CHANGELOG.md` - version-by-version changes.
+- `paper/` - LaTeX skeleton for the paper-style draft (structure only, no content yet; see issue #12).
 - `REVIEW_GUIDELINES.md` - how to critique the framework productively.
 - `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` - how to take part.
 - `.github/ISSUE_TEMPLATE.md` and `.github/PULL_REQUEST_TEMPLATE.md` - contribution workflow.
