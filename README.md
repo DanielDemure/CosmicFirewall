@@ -101,3 +101,18 @@ Please prefer issues and small pull requests over broad rewrites.
 The text is licensed under CC BY 4.0. Reuse is allowed with attribution.
 
 If patent strategy becomes relevant, seek qualified IP advice before relying on public repository material.
+
+## Reproducible Route A (toy calculation)
+
+The toy calculation in `formalization/` (Margolus-Levitin ops, Bekenstein bits, and their ratio over a 4 x 5 grid of
+E and R) can be regenerated, bit for bit, with pinned dependencies:
+
+```bash
+python3 -m venv .venv && .venv/bin/python -m pip install -r requirements-dev.txt
+make verify
+```
+
+Exact steps, expected hashes and tolerances: [`REPRODUCE.md`](REPRODUCE.md). Review notes, units and open points:
+[`docs/route-a-findings.md`](docs/route-a-findings.md). Design sketch for a follow-up simulation (not built):
+[`docs/route-b-design.md`](docs/route-b-design.md). Note: the ratio equals `c*ln2/(pi^2*R)` and `c` enters through the
+Bekenstein bound, so this reproduces an identity; it is not a test of the hypothesis.
