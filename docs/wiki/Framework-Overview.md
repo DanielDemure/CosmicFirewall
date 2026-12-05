@@ -2,7 +2,7 @@
 
 ## Core Idea
 
-CosmicFirewall interprets the invariant speed `c` as a finite synchronization factor that prevents physical information processing from outrunning causal coordination.
+Cosmic Firewall interprets the invariant speed `c` as a finite synchronization factor that prevents physical information processing from outrunning causal coordination.
 
 The framework combines:
 

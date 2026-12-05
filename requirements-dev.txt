@@ -1,0 +1,7 @@
+# Install with pip==25.1.1 (the pip of the verified Route A venv).
+# Test dependencies, exact versions. Install after requirements.txt.
+-r requirements.txt
+iniconfig==2.3.1
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0

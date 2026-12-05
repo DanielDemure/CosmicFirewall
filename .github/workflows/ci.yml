@@ -1,0 +1,60 @@
+# PROPOSED CI for Route A (not pushed, not active until Daniel merges it).
+# Actions are pinned to full commit SHAs (not floating tags). Verified 2026-12-05 (Europe/Amsterdam)
+# with `git ls-remote https://github.com/actions/<repo>.git refs/tags/<tag>`: the tags below are
+# lightweight (no peeled refs/tags/<tag>^{} object), so the listed SHA is the commit.
+#   actions/checkout@v7.0.1         -> 3d3c42e5aac5ba805825da76410c181273ba90b1
+#   actions/setup-python@v7.1.0     -> 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+#   actions/upload-artifact@v7.0.2  -> cf430e030ddbb5b0abf93d22962f4752f3646cd9
+# Python is pinned to the version the reproduction was verified with. This workflow is a proposal only.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13.5"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install pinned requirements
+        run: |
+          python -m pip install --upgrade pip==25.1.1
+          python -m pip --version
+          python -m pip install -r requirements-dev.txt
+
+      - name: Tests
+        run: python -m pytest -v
+
+      - name: Reproduce CSV and plot
+        run: python -m routea reproduce --outdir output --pdf --strict
+
+      - name: Diff against the committed originals
+        run: |
+          cmp output/ops_per_bit.csv formalization/ops_per_bit.csv
+          python -m routea compare output/ops_per_bit.csv formalization/ops_per_bit.csv --rtol 1e-12 --atol 0
+          # PNG: byte-identical only holds with the pinned matplotlib; fail loudly if it drifts.
+          cmp output/ops_per_bit_plot.png formalization/ops_per_bit_plot.png
+          (cd output && sha256sum -c SHA256SUMS)
+
+      - name: Upload reproduced outputs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: route-a-output
+          path: output/
+          if-no-files-found: ignore

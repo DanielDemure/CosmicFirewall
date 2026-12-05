@@ -1,5 +1,7 @@
 # Version History
 
+The repository-level log is [CHANGELOG.md](../../CHANGELOG.md); this page describes the two baselines in prose.
+
 ## v0.2: Mathematical Framework Baseline
 
 Date: 2026-07-31
@@ -18,12 +20,14 @@ Main changes:
 
 ## v0.1: Initial Hypothesis
 
+Date: 2025-10-26 (date given in `hypothesis.md`; the repository itself starts on 2025-11-18)
+
 Primary document:
 
 `hypothesis.md`
 
 Main role:
 
-- initial public statement of CosmicFirewall as an information-theoretic interpretation of `c`,
+- initial public statement of Cosmic Firewall as an information-theoretic interpretation of `c`,
 - first formalization route and research direction.
 

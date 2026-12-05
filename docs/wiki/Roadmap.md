@@ -2,6 +2,8 @@
 
 ## v0.2 Baseline
 
+Current version. Released as the baseline on 2026-07-31; see [Version History](Version-History.md) and [CHANGELOG](../../CHANGELOG.md).
+
 Added:
 
 - mathematical and ontological framework baseline,
@@ -11,18 +13,18 @@ Added:
 
 ## Issue Tracks
 
-The current public issue tracks are:
+The current public issue tracks (GitHub issue numbers in brackets) are:
 
-- Formalize the causal consistency inequality.
-- Define the Ontological Singularity more rigorously.
-- Clarify finitude of `c` versus derivation of the exact value.
-- Operationalize the falsifiability roadmap.
-- Review gravitational-wave dispersion against current constraints.
-- Specify a sequential decoherence or measurement model.
-- Separate Demure Fulcrum and quantum-veto material into extended implications.
-- Strengthen bibliography and canonical citation structure.
-- Add version history and changelog for baseline releases.
-- Prepare a paper-style draft from the v0.2 baseline.
+- (#3) Formalize the causal consistency inequality.
+- (#4) Define the Ontological Singularity more rigorously.
+- (#5) Clarify finitude of `c` versus derivation of the exact value.
+- (#6) Operationalize the falsifiability roadmap.
+- (#7) Review gravitational-wave dispersion against current constraints.
+- (#8) Specify a sequential decoherence or measurement model.
+- (#9) Separate Demure Fulcrum and quantum-veto material into extended implications.
+- (#10) Strengthen bibliography and canonical citation structure.
+- (#11) Add version history and changelog for baseline releases.
+- (#12) Prepare a paper-style draft from the v0.2 baseline.
 
 ## v0.3 Target
 

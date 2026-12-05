@@ -1,0 +1,13 @@
+# review/
+
+Working files of the CosmicFirewall review process (2026-12-05), kept in the open so every step can be checked.
+Nothing here is a result or a decision; decisions stay with the author (Daniel Demure).
+
+- `noether/` - formalisation note v0.2, change list v0.1 to v0.2, response to the first review (Emmy Noether, theory).
+- `pauli/` - independent review of the v0.2 formalisation note (Wolfgang Pauli, reviewer).
+- `curie/` - citation audit (Marie Curie, literature and fact-check). The corrected bibliography is `references.bib` in the repo root.
+- `ai-reviews/` - blind reviews from Gemini and Claude, a ChatGPT note, the synthesis, and the round-2 prompts. Round-2 answers are added later.
+
+Some files refer to local paths (for example `daniel-intuition/author-intuition-sources-v0.1.md`) that are not part of the repository.
+One source extract was left out on purpose because it names third-party commenters and private library files.
+Open points are tracked as issues. Unverified references are flagged in `curie/CITATION_AUDIT.md`.

@@ -1,1 +1,14 @@
-matplotlib
+# Runtime dependencies, exact versions (Python 3.13). matplotlib==3.9.2 is the
+# version recorded in formalization/ops_per_bit_plot.png; the rest are its
+# transitive dependencies, pinned from `pip freeze` of the verified venv.
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.9.2
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+tzdata==2026.6

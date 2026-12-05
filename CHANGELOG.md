@@ -1,0 +1,77 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+This project has no tags or GitHub releases; versions are the ones named in
+the repository itself (`docs/wiki/Version-History.md`, `CITATION.cff`).
+Commit links are given as short hashes of `DanielDemure/CosmicFirewall`.
+
+What would qualify as v0.3 is described in
+[docs/wiki/Roadmap.md](docs/wiki/Roadmap.md) ("v0.3 Target"); open work is
+tracked in GitHub issues #3 to #12.
+
+## [Unreleased]
+
+### Added
+- `docs/TERMINOLOGY.md`: symbol names from Emmy Noether's formalisation note v0.1 §0.1, with occurrences of the older repository names; linked from the README and the wiki index.
+- Root `references.bib` replaced by Marie Curie's audited bibliography, then updated from her follow-up audit: 70 entries. `peres1978` was removed (the cited version could not be found; no `.tex` file cited it) and seven verified entries were added. All other keys are unchanged.
+- `paper/main.tex`: notation macros matching `docs/TERMINOLOGY.md`; section TODOs may mention the new symbol names. Still no paper content or claims.
+- `CHANGELOG.md` (this file), issue #11.
+- LaTeX skeleton for the paper-style draft in `paper/` (structure only, no content), issue #12.
+- `archive/CosmicFirewall-old-copy/` with the files of the old duplicate folder that differed from the root, plus `ARCHIVE_NOTE.md`.
+
+### Changed
+- `CITATION.cff`: version 0.2, date-released 2026-07-31.
+- README, wiki pages and roadmap aligned (version, structure, issue numbers, terminology); `docs/index.html` text and image path updated.
+- `.github/ISSUE_TEMPLATE.md` and `.github/PULL_REQUEST_TEMPLATE.md` now contain the real template text instead of "moved to .github" stubs.
+- README now points to these two template files instead of the non-existent `.github/ISSUE_TEMPLATE/`.
+
+### Removed
+- Duplicate folder `CosmicFirewall/` (identical files removed; differing files archived, see above).
+- Duplicate `hero_image.png`; the single remaining copy is `assets/hero_image.png`.
+
+### Changed, merged on 2026-08-01 (PR #13, `9cb0ca3`)
+Unknown whether this belongs to the v0.2 release: the repository has no tag
+and the version pages give 2026-07-31 as the v0.2 date.
+- README rewritten (epistemic status, claims and non-claims, research tracks).
+- Added `assets/cosmic-firewall-hero.png` and the wiki baseline in `docs/wiki/`.
+- Fixed LaTeX formatting in `formalization/technical_note.md`.
+
+## [0.2] - 2026-07-31
+
+Date is the baseline date stated in the framework document and in
+`docs/wiki/Version-History.md`. The commit that added the document is
+`3445fe0`, merged on 2026-08-01 via PR #2 (`838e7b8`).
+
+### Added
+- `docs/2026-07-31-cosmic-firewall-mathematical-framework.md`: mathematical and ontological framework baseline (`3445fe0`).
+- Per the version history: `c` reframed as a finite synchronization factor; circular derivation claims explicitly rejected; the Ontological Singularity introduced as a formalization target; candidate falsifiability directions identified; the exact-value problem stated as open.
+- Tracking: GitHub issues #3 to #12 (research and documentation tracks, see Roadmap) were opened on 2026-08-01, i.e. right after the baseline was merged; they are not part of the repository files.
+
+## Between 0.1 and 0.2: repository improvements, 2025-11-18
+
+These changes are not labelled with a version in the repository (the commit
+message says "v2 improvements"); they are listed separately instead of being
+assigned a version number.
+
+### Added
+- `CODE_OF_CONDUCT.md`, `.github/ISSUE_TEMPLATE.md` and `.github/PULL_REQUEST_TEMPLATE.md` (stubs, see above), `.gitignore`, `SOCIAL_BLURB.md`, `requirements.txt`, `docs/index.html` (`7866a43`, PR #1).
+- `formalization/ops_per_bit.csv` and `formalization/ops_per_bit_plot.png` (toy output) (`7866a43`).
+- A copy of the root files in the folder `CosmicFirewall/` (`7866a43`; removed in Unreleased).
+
+### Changed
+- `references.bib`: `doi` fields added to the entries (`7866a43`).
+- `LICENSE`: wording changed, still CC BY 4.0 (`7866a43`).
+- README one-line description edited twice and restored to its previous text (`1ebbe64`, `93c7381`).
+
+## [0.1] - 2025-10-26
+
+Date is the one written in `hypothesis.md`. The repository itself starts on
+2025-11-18 (initial commit `4217511`), so the actual publication date of v0.1
+is unknown.
+
+### Added
+- `hypothesis.md`: the initial structured hypothesis.
+- `formalization/technical_note.md` and `formalization/python_toy_skeleton.py`: Route A toy derivation.
+- `README.md`, `references.bib`, `CITATION.cff` (version 0.1.0), `CONTRIBUTING.md`, `REVIEW_GUIDELINES.md`, `LICENSE` (CC BY 4.0), issue and pull request templates, `hero_image.png` (uploaded in `aea676a`; `4217511` contains only a README).
