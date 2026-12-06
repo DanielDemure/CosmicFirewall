@@ -157,7 +157,8 @@
   publisher = {University of California Press},
   year      = {1967},
   pages     = {15--20},
-  url       = {https://projecteuclid.org/euclid.bsmsp/1200513783}
+  url       = {https://projecteuclid.org/euclid.bsmsp/1200513783},
+  note      = {Not verified (full text unavailable); metadata check pending, 2026-12-06}
 }
 
 @article{lloyd2002,
@@ -992,13 +993,20 @@
   archivePrefix = {arXiv}
 }
 
-@misc{xi2025,
+% bib-check 2026-12-06: published in Chinese Physics C 49(12), 125101 (1 Dec 2025), doi 10.1088/1674-1137/adfa01 (Crossref);
+% arXiv comment: "Accepted for publication in Chinese Physics C".
+@article{xi2025,
   author        = {Xi, Yu and Shu, Fu-Wen},
   title         = {Constraints on {Lorentz} Invariance Violation from {GRB} 221009{A} Using the {DisCan} Method},
+  journal       = {Chinese Physics C},
+  volume        = {49},
+  number        = {12},
+  pages         = {125101},
   year          = {2025},
+  doi           = {10.1088/1674-1137/adfa01},
   eprint        = {2508.00656},
   archivePrefix = {arXiv},
-  note          = {arXiv v1 only; no journal reference as of 2026-12-05}
+  note          = {Journal data per Crossref (checked 2026-12-06); quoted values taken from arXiv v1}
 }
 
 @incollection{nachtergaele2010,
@@ -1011,10 +1019,13 @@
   publisher     = {American Mathematical Society},
   year          = {2010},
   pages         = {141--176},
+  doi           = {10.1090/conm/529/10429},
   eprint        = {1004.2086},
   archivePrefix = {arXiv}
 }
 
+% bib-check 2026-12-06: DOI replaced by the canonical Crossref DOI (the old SICI-form DOI is a legacy alias that resolves to it;
+% source: https://api.crossref.org/works/10.1002/andp.199851007-817). Volume 7 kept; Crossref lists it as 510 (continuous numbering).
 @article{hegerfeldt1998,
   author        = {Hegerfeldt, Gerhard C.},
   title         = {Instantaneous spreading and {Einstein} causality in quantum theory},
@@ -1023,7 +1034,8 @@
   volume        = {7},
   number        = {7--8},
   pages         = {716--725},
-  doi           = {10.1002/(SICI)1521-3889(199812)7:7/8<716::AID-ANDP716>3.0.CO;2-T},
+  doi           = {10.1002/andp.199851007-817},
+  note          = {Vol. 510 in Wiley's continuous numbering},
   eprint        = {quant-ph/9809030},
   archivePrefix = {arXiv}
 }
@@ -1206,15 +1218,20 @@
   archivePrefix = {arXiv}
 }
 
-% Verified 2026-12-05: arXiv API (v1, 4 Aug 2025); no journal reference or DOI in the arXiv record, not in Crossref.
+% bib-check 2026-12-06: arXiv API (v1, 4 Aug 2025) lists FOUR authors (incl. Markus Gaug); Crossref has the published version
+% (Phys. Rev. D 112, 104002, 4 Nov 2025, doi 10.1103/k3xg-wkrc, has-preprint arXiv:2508.02883). The arXiv record itself still shows no journal reference.
 % Note: n=2 (c^(6)_(I)jm); not applicable to an n=1 term without translation.
-@misc{guerrero2025sme,
-  author        = {Guerrero, Merce and Campoy-Ordaz, Anna and Potting, Robertus},
+@article{guerrero2025sme,
+  author        = {Guerrero, Merce and Campoy-Ordaz, Anna and Potting, Robertus and Gaug, Markus},
   title         = {Bounding anisotropic {Lorentz} Invariance Violation from measurements of the effective energy scale of quantum gravity},
+  journal       = {Physical Review D},
+  volume        = {112},
+  pages         = {104002},
   year          = {2025},
+  doi           = {10.1103/k3xg-wkrc},
   eprint        = {2508.02883},
   archivePrefix = {arXiv},
-  note          = {arXiv:2508.02883v1, 4 Aug 2025; no journal reference in the arXiv record}
+  note          = {Published 4 Nov 2025 per Crossref (checked 2026-12-06); quoted values taken from arXiv:2508.02883v1}
 }
 
 % Verified 2026-12-05: GCN Circular text read (gcn.gsfc.nasa.gov/gcn3/9331.gcn3). Swift XRT position of GRB 090510:

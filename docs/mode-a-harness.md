@@ -1,9 +1,11 @@
 # Mode (a) GRB harness (`modea/`)
 
 Status: **code output, not a registration.** The harness was built and run locally on the
-primary GRB set; the result below is "onbeslist" (undecided) everywhere. The source set
-(`is_primary` rows, Pauli M1) and the a/l_P calibration are **open questions for Daniel**;
-the harness carries them as labelled inputs and does not choose them.
+primary GRB set; the result below is "onbeslist" (undecided) everywhere. Daniel decided
+on 2026-12-06: the source set is the six `is_primary` bursts (Pauli M1), with the 221009A
+Calibrated row (R26) as a sensitivity check; the lattice step a/l_P stays open and both
+a = l_P and a = sqrt(3) l_P are reported. Both choices were made after the result was known
+(see Disclosure).
 
 Spec: `hopper/MODE-A-SPEC.md` (sha256 `d34fe08d…a641`, local). Physics: formalisation note
 v0.3.5, §4.5 ("Certification of the option-(a) statistic", "Proposed Lipschitz certificate").
@@ -113,8 +115,10 @@ The report (`mode_a_report.txt` at `bc9dfd20`) says, verbatim:
 **Open, indicative (not a bound on a).** grid_min scales linearly with a/l_P and would
 reach 1 at a/l_P = 105.95 (A+) and 107.63 (A-) on this grid (report: "indicative only, not
 a bound on a"). This is not certified (that needs a finer
-grid), not a registered test, and the a/l_P calibration is still open for Daniel. No
-bound on the lattice spacing is claimed.
+grid), not a registered test, and a/l_P is deliberately left open (Daniel, 2026-12-06). Because
+grid_min is an upper bound on the true minimum, the true crossing lies at or above these
+values, never below; at n=128 there is no certified upper limit on it, so no a is excluded.
+No bound on the lattice spacing is claimed.
 
 At the grid minimum (a = l_P), 090902B binds for both automata. 190114C is 7.4% lower for
 A+ and near-co-binding for A- (0.0717% lower). 221009A is not binding: 12.3% (A+) and
@@ -148,12 +152,20 @@ floats; verdicts compared exactly). It is marked `slow` (~16 s); skip it with
   source at argmin) (Grace Hopper).
 - Harness source digest `ed90a43a…f5ee` at `bc9dfd20` (was `31ebbfc1…cfb8` at `18f72180`;
   covers `modea/*.py` only, not the tests).
+- At `041e03a0` (R26 sensitivity, `--source-set {both,main,r26}`, Grace Hopper) the digest is
+  `cd3e70df…04f6`; verified by Edsger Dijkstra (go), 296 tests passed.
 - Verified by Edsger Dijkstra on the four commits up to `18f72180`: go with risks; grid_min
   and margin reproduced independently; mutation tests caught every planted fault.
   `bc9dfd20` is checked separately as a diff.
 
+## Decided (2026-12-06, Daniel)
+
+- Source set: the six `is_primary` bursts (Pauli M1). The 221009A Calibrated row (R26) is a
+  sensitivity check; its run (`--source-set r26`, at `041e03a0`) is Grace Hopper's result,
+  verified by Edsger Dijkstra (go).
+- a/l_P: left open; both a = l_P and a = sqrt(3) l_P are reported. The model does not fix a.
+
 ## Open
 
-- Source set (`is_primary` rows, Pauli M1): Daniel.
-- a/l_P calibration: Daniel.
-- A finer grid if a positive certified lower bound is wanted.
+- A finer grid (rough, untested estimate by Edsger Dijkstra: n ≳ 1e3) if a positive
+  certified lower bound is wanted. Not started; a separate decision for Daniel.
