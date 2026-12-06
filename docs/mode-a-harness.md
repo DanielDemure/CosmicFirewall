@@ -152,6 +152,8 @@ floats; verdicts compared exactly). It is marked `slow` (~16 s); skip it with
   source at argmin) (Grace Hopper).
 - Harness source digest `ed90a43a…f5ee` at `bc9dfd20` (was `31ebbfc1…cfb8` at `18f72180`;
   covers `modea/*.py` only, not the tests).
+- At `041e03a0` (R26 sensitivity, `--source-set {both,main,r26}`, Grace Hopper) the digest is
+  `cd3e70df…04f6`; verified by Edsger Dijkstra (go), 296 tests passed.
 - Verified by Edsger Dijkstra on the four commits up to `18f72180`: go with risks; grid_min
   and margin reproduced independently; mutation tests caught every planted fault.
   `bc9dfd20` is checked separately as a diff.
@@ -159,7 +161,8 @@ floats; verdicts compared exactly). It is marked `slow` (~16 s); skip it with
 ## Decided (2026-12-06, Daniel)
 
 - Source set: the six `is_primary` bursts (Pauli M1). The 221009A Calibrated row (R26) is a
-  sensitivity check; its run is Grace Hopper's result and not yet verified.
+  sensitivity check; its run (`--source-set r26`, at `041e03a0`) is Grace Hopper's result,
+  verified by Edsger Dijkstra (go).
 - a/l_P: left open; both a = l_P and a = sqrt(3) l_P are reported. The model does not fix a.
 
 ## Open

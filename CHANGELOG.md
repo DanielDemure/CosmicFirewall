@@ -14,8 +14,9 @@ tracked in GitHub issues #3 to #12.
 ## [Unreleased]
 
 ### Added
-- `review/noether/formalisation-note-v0.3.6.md` (v0.3.5 unchanged): Daniel's decisions of 2026-12-06 (Q1-Q6, 7-18, source set, a/l_P), recorded by Emmy Noether.
+- `review/noether/formalisation-note-v0.3.6.md` (v0.3.5 unchanged): Daniel's decisions of 2026-12-06 (Q1-Q6, 7-18, source set, a/l_P), recorded by Emmy Noether. The Q1 README status sentence is not yet applied (next round).
 - `review/pauli/`: Pauli's four later reviews, unchanged (decision Q5).
+- `modea`: `--source-set {both,main,r26}` and the R26 sensitivity run (Grace Hopper, `041e03a0`; harness digest `cd3e70df…04f6`), verified by Edsger Dijkstra.
 - `modea/`: mode (a) GRB harness (nodal-plane pre-check, sign-matched statistic on an SO(3) grid with proven `covering_radius_rad`, Lipschitz-certified lower bound, disclosure block, CLI), tests, and `docs/mode-a-harness.md`. Result at n = 128: onbeslist for A+ and A-, both 221009A rows, a/l_P = 1 and sqrt(3). Code output, not a registration.
 - `routeb` separating-power guard: the pre-registered prediction block gains the required competing hypothesis (`alternative_rule_id`, `alternative_v0_ratio`) and the record a `separation_factor` convention (default 2); `compare` refuses (exit 2) on null values, identical rule ids, or |predicted - alternative| <= separation_factor * delta (equality included); this absolute comparison is superseded by 0023 under Changed (relative verdict statistic). The record/lock/digest gate runs before the species spec is parsed. The N2 units scan also flags c-magnitude literals and dynamic imports (heuristic). Documented in `docs/o3-harness.md`; code-check tests only, no rule or prediction filled in.
 - `routeb/`: rule-independent O3 harness (dispersion extraction, doubler exclusion, low-k fit, tolerance δ, pre-registration record with sha256 lock and a required analytic-prediction block, lattice-units-only guard), `docs/o3-harness.md`, tests. No species rule, no physics result.
