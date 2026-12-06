@@ -61,7 +61,7 @@ The framework currently claims:
 
 ## Current Non-Claims
 
-The framework does not yet claim:
+The framework currently does not claim:
 
 - a non-circular derivation of the exact numerical value of `c`;
 - a complete replacement for special relativity or general relativity;

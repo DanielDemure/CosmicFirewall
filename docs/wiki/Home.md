@@ -33,4 +33,4 @@ Status:
 
 ## Core Boundary
 
-The project currently argues for a finite causal synchronization bound. It does not yet claim a complete derivation of the numerical value of `c`, a replacement for relativity, or experimental confirmation.
+The project currently argues for a finite causal synchronization bound. It currently does not claim a complete derivation of the numerical value of `c`, a replacement for relativity, or experimental confirmation.
