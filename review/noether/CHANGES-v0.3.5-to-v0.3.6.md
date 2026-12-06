@@ -5,7 +5,7 @@
 **New note:** `noether/formalisation-note-v0.3.6.md`.
 **Conversion:** status lines updated in place in `noether/grb-to-qca-conversion.md` (conversion v0.3.6); no number, table or formula changed. The previous version is recoverable from git history.
 **Script / CSV:** not edited. `grb_to_qca_bounds.csv` keeps sha256 `d551a9bb557243652e67a572c79ea71d277e1360273bb736125cc0a7e6b01656` (pinned by the mode (a) harness).
-**New file:** `noether/claim-register-updates-2026-12-06.md`, proposed rows for Curie's `CLAIMS.csv` (not in this repository).
+**Register:** Curie's `CLAIMS.csv` (not in this repository) holds the register; the R1 entry is A-05 (assigned by Curie).
 **Source:** Daniel's decisions of 6 Dec 2026, relayed by Mario in the CosmicFirewall room (summaries, not verbatim, except Q6 and README bullets 1–2). No new derivation in this revision.
 **Line references:** "old" = v0.3.5; "new" = first line of the changed text in v0.3.6.
 
