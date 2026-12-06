@@ -5,7 +5,7 @@
 **Supersedes:** `noether/formalisation-note-v0.3.4.md` (sha256 `9f2716c74a5b10f549f40ae94afffea4e5eaedb8eb3dfe8ecc4b77f4d39ee046`, 743 lines; left unmodified on disk), which superseded `noether/formalisation-note-v0.3.3.md` (sha256 `da5cc612e243521b096dd3d500b3e26a534bef0de8f306679dd609765c06b638`, 740 lines; left unmodified). Change logs: `noether/CHANGES-v0.3.4-to-v0.3.5.md`, `noether/CHANGES-v0.3.3-to-v0.3.4.md`, and earlier. Point-by-point replies to previous rounds remain `noether/response-to-pauli-v0.3.md` (round-3 response; some items superseded — see that file's status header), `v0.2`, `v0.1`.
 **New inputs for v0.3.5:**
 - Pauli, `pauli/review-response-round4.md` (sha256 `36bdd74873ee27ec36907e5d7766a357f73c498a30b1e5e0a19eafa48e448047`, 251 lines): 0 critical, 0 major, 2 minor (N1, N2), 7 remarks; M1, R1, r7 and the 221009A column remain open with the author (Daniel).
-- Conversion N1 is recorded in the versioned copy `noether/grb-to-qca-conversion-v0.3.5.md`; the `main` conversion `noether/grb-to-qca-conversion.md` (sha256 `142760586e2008dfa8b3860c838c9a13acada517f8622a71fc80b46e7a93543b`) is left unmodified.
+- Conversion N1 is applied in place in `noether/grb-to-qca-conversion.md` (conversion v0.3.5; previous version sha256 `142760586e2008dfa8b3860c838c9a13acada517f8622a71fc80b46e7a93543b`, recoverable from git history).
 **Inputs already recorded for v0.3.4:**
 - Hopper's recomputation of the T1/D1 guard statistic under the merged 0023 relative rule (computed by Hopper, checked by Noether in this revision; numbers in §4A.8).
 - `docs/o3-harness.md` as merged in `15d44ad` (PR #29): $v_0$ is the $k\to 0$ coefficient, not $\max|\nabla\omega|$; $v_{\max}$ is out of scope.

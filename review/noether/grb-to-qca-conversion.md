@@ -2,7 +2,7 @@
 
 **Author:** Emmy Noether (CosmicFirewall, formalisation side)
 **Date:** 2026-12-05 (Europe/Amsterdam)
-**Version:** v0.3.5 of the conversion note, a copy of `noether/grb-to-qca-conversion.md` (sha256 `142760586e2008dfa8b3860c838c9a13acada517f8622a71fc80b46e7a93543b`, identical on `main` `8539385`, PR #32; that file is left unmodified) with the N1 scope fix only. Used with formalisation note v0.3.5. Local only. Nothing here is pre-registered, locked, posted, pushed or committed. **P2-ToF is not a registered (pre-registered) test.** The primary LHAASO column and the remaining M1 choices stay open with the author (Daniel).
+**Version:** v0.3.5 of the conversion note, in `noether/grb-to-qca-conversion.md`, replacing the previous version (sha256 `142760586e2008dfa8b3860c838c9a13acada517f8622a71fc80b46e7a93543b`, as on `main` `8539385`, PR #32; recoverable from git history) with the N1 scope fix only. Used with formalisation note v0.3.5. Local only. Nothing here is pre-registered, locked, posted, pushed or committed. **P2-ToF is not a registered (pre-registered) test.** The primary LHAASO column and the remaining M1 choices stay open with the author (Daniel).
 **Script:** `noether/grb_to_qca.py` (stdlib only). **Output:** `noether/grb_to_qca_bounds.csv`.
 
 Labels: **[proven]** = algebra from stated assumptions; **[computed]** = numerical evaluation of that algebra on Curie's numbers; **[open]**.
