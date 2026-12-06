@@ -69,7 +69,7 @@ The CSV is pinned by sha256 (`d551a9bb…1656`) and is read-only for the harness
 - The 221009A main row was chosen after both rows were known.
 - The 221009A limits have 2 significant figures. MINOS gives sub 1.0976 (~1.1) and
   sup 0.9978 (~1.0) as only-if caps on a/l_P; Calibrated swaps them.
-- At 2 significant figures the binding cap ~1.0 is indistinguishable from 1; it is never
+- At 2 significant figures the only-if cap ~1.0 of this one source is indistinguishable from 1; it is never
   presented as narrowly excluded or narrowly allowed.
 
 ## Run
