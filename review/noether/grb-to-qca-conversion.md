@@ -1,8 +1,8 @@
-# Conversion of published GRB \(n=1\) ToF bounds into bounds on \((a/\ell_P)\,\zeta\)
+# Conversion of published GRB \(n=1\) ToF bounds into bounds on \((a/\ell_P)\,\zeta\) (v0.3.5)
 
 **Author:** Emmy Noether (CosmicFirewall, formalisation side)
 **Date:** 2026-12-05 (Europe/Amsterdam)
-**Status:** computed table, local only. Nothing here is pre-registered, locked, posted, pushed or committed. **P2-ToF is not a registered (pre-registered) test.**
+**Version:** v0.3.5 of the conversion note, in `noether/grb-to-qca-conversion.md`, replacing the previous version (sha256 `142760586e2008dfa8b3860c838c9a13acada517f8622a71fc80b46e7a93543b`, as on `main` `8539385`, PR #32; recoverable from git history) with the N1 scope fix only. Used with formalisation note v0.3.5. Local only. Nothing here is pre-registered, locked, posted, pushed or committed. **P2-ToF is not a registered (pre-registered) test.** The primary LHAASO column and the remaining M1 choices stay open with the author (Daniel).
 **Script:** `noether/grb_to_qca.py` (stdlib only). **Output:** `noether/grb_to_qca_bounds.csv`.
 
 Labels: **[proven]** = algebra from stated assumptions; **[computed]** = numerical evaluation of that algebra on Curie's numbers; **[open]**.
@@ -238,7 +238,7 @@ The value 9.02 is printed with three digits but derives from \(1.1\times 10^{20}
 
 **Rounding of Curie's GeV-to-\(E_{\mathrm{Pl}}\) conversions** (sensitivity only; the displayed caps use two significant figures). MAGIC: \(0.58/1.22=0.4754\) (tabulated 0.48), \(0.55/1.22=0.4508\) (0.45). LHAASO Tab. I, ML (MINOS): \(1.0\times 10^{20}/1.22\times 10^{19}=8.197\) (8.20), \(1.1\times 10^{20}/1.22\times 10^{19}=9.016\) (9.02). Replacing 9.02 by the unrounded ratio does not change the two-significant-figure caps \(\approx 1.0\) and \(\approx 1.1\).
 
-Four of the six primary directions have all “only if” caps \(\gg 1\). Under the conservative Tab. V cells, **no** primary burst's only-if cap cuts into \(a=\sqrt{3}\,\ell_P\) even on the body diagonal: 090510's Tab. V caps (5.0 and 2.81) also exceed \(\sqrt{3}\approx 1.73\) (Pauli h4; arithmetic checked here). That is the strongest honest statement available for those conservative cells, and it is still only a body-diagonal illustration, not a bound on \(a/\ell_P\). It is **not** a multi-source exclusion, and it is **not** registered.
+Four of the six primary directions have all “only if” caps \(\gg 1\). Under the conservative Tab. V cells, **none of the four Vasileiou (Tab. V) bursts** has an only-if cap that cuts into \(a=\sqrt{3}\,\ell_P\) even on the body diagonal: 090510's Tab. V caps (5.0 and 2.81) also exceed \(\sqrt{3}\approx 1.73\) (Pauli h4; arithmetic checked here against the CSV). The primary 221009A caps, in the same body-diagonal hypothetical, **do** lie below \(\sqrt{3}\): LHAASO Tab. I, ML (MINOS) (R25) gives \(\approx 1.1\) sub / \(\approx 1.0\) sup, both \(< 1.73\), verified from the CSV (displayed at two significant figures; machine values only in the CSV). LHAASO Tab. I, ML (Calibrated) (R26, not primary) has the same two values with the signs swapped. Which bursts count, and which LHAASO column is primary, remain Daniel's (Pauli M1). That is still only a body-diagonal illustration, not a bound on \(a/\ell_P\). It is **not** a multi-source exclusion, and it is **not** registered.
 
 ---
 

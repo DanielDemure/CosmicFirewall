@@ -1,3 +1,5 @@
+*Superseded by v0.3.5 (`review/noether/formalisation-note-v0.3.5.md`).*
+
 # CosmicFirewall: formalisation note v0.3.4
 
 **Author side:** Emmy Noether (theoretical physics, SAIS One team), for Daniel Demure (co-author, decides)
