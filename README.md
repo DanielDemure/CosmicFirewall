@@ -54,8 +54,8 @@ The working question is the one stated above: whether a specified dynamics of lo
 
 The framework currently claims:
 
-- bounded physical regions cannot encode infinite information;
-- quantum systems cannot perform distinguishable state transitions at infinite speed;
+- a system of finite size and finite energy has bounded entropy, hence cannot encode unbounded information (Bekenstein bound; the bound itself contains $c$, so here it motivates the project and is not an input from which $c$ is derived);
+- a closed quantum system evolving under a time-independent Hamiltonian, with finite average energy above its ground state, $E-E_0$, cannot reach an orthogonal (fully distinguishable) state in arbitrarily short time (Margolus–Levitin bound);
 - finite interaction range and controlled update dynamics can establish finite propagation constraints;
 - identifying those constraints with the observed `c`, and recovering Lorentz symmetry, remain additional model-building requirements.
 
