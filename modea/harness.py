@@ -211,22 +211,36 @@ def certificate_note(run: dict) -> dict:
     }
 
 
-def run_all(n_grid: int = N_GRID, csv_path: Path = D.BOUNDS_CSV) -> dict:
+SOURCE_SETS = ("both", "main", "r26")  # r26 = sensitivity set (221009A: R25 -> R26)
+
+
+def run_all(n_grid: int = N_GRID, csv_path: Path = D.BOUNDS_CSV, source_set: str = "both") -> dict:
+    """Run the main set (R25), the R26 sensitivity set, or both (default; unchanged output)."""
+    if source_set not in SOURCE_SETS:
+        raise ValueError(f"source_set must be one of {SOURCE_SETS}, got {source_set!r}")
     rows = D.read_rows(csv_path)
-    main = {"row_label_221009A": D.LABEL_MAIN_221009A, **run_sources(D.main_sources(rows), n_grid)}
-    sens = {"row_label_221009A": D.LABEL_SENS_221009A, **run_sources(D.sensitivity_sources(rows), n_grid)}
+    roles = {}
+    if source_set in ("both", "main"):
+        roles["main"] = {"row_label_221009A": D.LABEL_MAIN_221009A,
+                         **run_sources(D.main_sources(rows), n_grid)}
+    if source_set in ("both", "r26"):
+        roles["sensitivity"] = {"row_label_221009A": D.LABEL_SENS_221009A,
+                                **run_sources(D.sensitivity_sources(rows), n_grid)}
     res = {
         "harness": "modea", "spec": "hopper/MODE-A-SPEC.md (sha256 d34fe08d...a641)",
         "harness_source_sha256": source_digest(),
         "input_csv": "review/noether/grb_to_qca_bounds.csv", "input_csv_sha256": D.sha256_file(csv_path),
         "disclosure": DISCLOSURE,
         "per_sign_221009A": per_sign_221009A(rows),
-        "main": main,
-        "sensitivity": sens,
+        **roles,
     }
-    # Main and sensitivity share grid_min (221009A is not binding); lift the main note.
-    if "certificate_note" in main:
-        res["certificate_note"] = main["certificate_note"]
+    if source_set != "both":
+        res["source_set"] = source_set
+    # Lift the certificate note of the first evaluated set (main if present, else R26).
+    for role in ("main", "sensitivity"):
+        if role in roles and "certificate_note" in roles[role]:
+            res["certificate_note"] = roles[role]["certificate_note"]
+            break
     return res
 
 
@@ -250,6 +264,8 @@ def render_text(res: dict) -> str:
     if "certificate_note" in res:
         L += ["", "Certificate:", "  " + res["certificate_note"]["text"]]
     for role in ("main", "sensitivity"):
+        if role not in res:
+            continue
         r = res[role]
         L += ["", f"[{role}] 221009A row: {r['row_label_221009A']}; {r['n_sources']} sources: "
               + ", ".join(f"{s['grb']} ({s['row_id']})" for s in r["sources"])]
