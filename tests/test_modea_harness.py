@@ -26,7 +26,7 @@ def rows():
 def test_pinned_inputs_unchanged(tmp_path):
     assert D.sha256_file(D.BOUNDS_CSV) == D.BOUNDS_CSV_SHA256
     assert D.sha256_file(D.ROOT / "review" / "curie" / "GRB_LIV_SOURCES.csv") == \
-        "1b9e7e0f3a3aef91d3fdbcbb98d929c3c02c581960e8247bdb69d45bbb557c53"
+        "cc6755c3d814a94ecd2195e625ddb814f76779c96e74544213d972c8257e673d"
     out = tmp_path / "regen.csv"
     subprocess.run([sys.executable, str(D.ROOT / "review" / "noether" / "grb_to_qca.py"),
                     "--output", str(out)], check=True, capture_output=True)

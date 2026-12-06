@@ -25,6 +25,9 @@ from modea.cli import main as cli_main
 NOT_INFORMATIVE = "the Lipschitz certificate is not informative"
 INFORMATIVE = "the Lipschitz certificate is informative"
 NO_LB = "no positive certified lower bound"
+# Literal on purpose (not S.VERDICT_UNDECIDED): a changed verdict string must fail here.
+VERDICT_SENTENCE = "The verdict 'onbeslist' remains rigorously supported"
+RULED_OUT = "valt af"
 
 
 def _branch(setting, grid_min, margin):
@@ -50,6 +53,8 @@ def test_fixture_margin_above_grid_min_is_not_informative():
     assert NO_LB in note["text"]
     assert INFORMATIVE not in note["text"]
     assert "No bound on a/l_P is claimed." in note["text"]
+    assert VERDICT_SENTENCE in note["text"]
+    assert RULED_OUT not in note["text"]
 
 
 def test_fixture_informative_when_all_lower_bounds_positive():
@@ -93,6 +98,8 @@ def test_cheap_real_run_json_and_report_carry_sentence(tmp_path, source_set):
     assert note["text"] in txt                      # report prints the same sentence
     assert "Certificate:" in txt and NOT_INFORMATIVE in txt
     assert "is informative" not in txt
+    assert VERDICT_SENTENCE in note["text"] and VERDICT_SENTENCE in txt
+    assert RULED_OUT not in note["text"]
     # JSON and report agree with the per-branch numbers (margin > grid_min everywhere)
     for role in [r for r in ("main", "sensitivity") if r in res]:
         for p in res[role]["per_automaton"].values():
