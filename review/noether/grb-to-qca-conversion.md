@@ -1,8 +1,8 @@
-# Conversion of published GRB \(n=1\) ToF bounds into bounds on \((a/\ell_P)\,\zeta\) (v0.3.5)
+# Conversion of published GRB \(n=1\) ToF bounds into bounds on \((a/\ell_P)\,\zeta\) (v0.3.6)
 
 **Author:** Emmy Noether (CosmicFirewall, formalisation side)
-**Date:** 2026-12-05 (Europe/Amsterdam)
-**Version:** v0.3.5 of the conversion note, in `noether/grb-to-qca-conversion.md`, replacing the previous version (sha256 `142760586e2008dfa8b3860c838c9a13acada517f8622a71fc80b46e7a93543b`, as on `main` `8539385`, PR #32; recoverable from git history) with the N1 scope fix only. Used with formalisation note v0.3.5. Local only. Nothing here is pre-registered, locked, posted, pushed or committed. **P2-ToF is not a registered (pre-registered) test.** The primary LHAASO column and the remaining M1 choices stay open with the author (Daniel).
+**Date:** 2026-12-05; v0.3.6 status update 2026-12-06 (Europe/Amsterdam)
+**Version:** v0.3.5 of the conversion note, in `noether/grb-to-qca-conversion.md`, replacing the previous version (sha256 `142760586e2008dfa8b3860c838c9a13acada517f8622a71fc80b46e7a93543b`, as on `main` `8539385`, PR #32; recoverable from git history) with the N1 scope fix only. Used with formalisation note v0.3.5. Local only. Nothing here is pre-registered, locked, posted, pushed or committed. **P2-ToF is not a registered (pre-registered) test.** The primary LHAASO column and the remaining M1 choices stay open with the author (Daniel). **v0.3.6 (2026-12-06), status lines only, no numbers changed:** Daniel decided option (a), strict; LHAASO Tab. I, ML (MINOS) (R25) as the main 221009A cell and ML (Calibrated) (R26) as sensitivity; $A^+$/$A^-$ as separate families; $a/\ell_P$ left open with both $a=\ell_P$ and $a=\sqrt{3}\,\ell_P$ reported (formalisation note v0.3.6, §P.2, §4.5). These choices were made with the data known (M1); P2-ToF is still not pre-registered. Script and CSV unchanged.
 **Script:** `noether/grb_to_qca.py` (stdlib only). **Output:** `noether/grb_to_qca_bounds.csv`.
 
 Labels: **[proven]** = algebra from stated assumptions; **[computed]** = numerical evaluation of that algebra on Curie's numbers; **[open]**.
@@ -142,7 +142,7 @@ The two subluminal combinations share a number; the two superluminal combination
 \;<\;
 9\,\frac{E_{\mathrm{P}}}{E_{\mathrm{QG},1}^{\lim}}\,.
 \]
-(The factor is \(\sqrt{3}\big/(1/(3\sqrt{3}))=9\).) This is **not** a bound that follows from a single source. The orientation \(R\) is unknown. A rotation that places the source on a nodal plane gives \(\zeta=0\) and no constraint on \(a/\ell_P\). Until Daniel chooses option (a) (several sources, certified minimum over \(R\)) or (b) (a pre-registered average over orientations), these “only if” numbers are illustrations, not exclusion limits on \(a/\ell_P\).
+(The factor is \(\sqrt{3}\big/(1/(3\sqrt{3}))=9\).) This is **not** a bound that follows from a single source. The orientation \(R\) is unknown. A rotation that places the source on a nodal plane gives \(\zeta=0\) and no constraint on \(a/\ell_P\). Daniel chose option (a) (several sources, certified minimum over \(R\)) on 6 Dec 2026; these single-source “only if” numbers remain illustrations, not exclusion limits on \(a/\ell_P\).
 
 ---
 
@@ -259,8 +259,8 @@ None of the following is closed by this conversion.
 2. **Constituent-momentum spread (\(\mathbf k/2\) caveat). [open, potentially important]** Eq. (43) of arXiv:1407.6928v1 places both constituents at exactly \(\mathbf k/2\). A spread around \(\mathbf k/2\) can change \(\omega\) at \(O(k^2)\), the same order as the linear-in-\(E\) effect used here (coefficient check §7 item 5). Curie has not examined this. The conversion assumes the printed composite formula.
 3. **1306/1407 label swap.** Pauli (round 4, n5) reports that he checked it: 1306.1934v2 eqs. (27) and (29) print the opposite labelling to 1407 eq. (7). I have not re-derived those 1306 equations here. The sign used here is the sign of \(d\), from the derivation. A later registration must still name the labelling convention.
 4. **Collins dimension-4 interaction threat. [open]** Recorded in formalisation note §4A.8; Curie was checking it. Not used here, not assumed absent.
-5. **Orientation option (a) vs (b), the calibration of \(a/\ell_P\), and which LHAASO column is primary.** Daniel's decisions, still open (Pauli M1: they are now outcome-informed and must be fixed without reference to the verdict). This file does not evaluate \(\min_R h(R)\), and it does not adopt \(a=\ell_P\) or \(a=\sqrt{3}\,\ell_P\). If a grid over \(\mathrm{SO}(3)\) is built later, its covering radius is `covering_radius_rad`, never \(\delta\); the sign-matched statistic and Lipschitz margin are specified in formalisation note v0.3.3 §4.5.
-6. **\(A^+\) vs \(A^-\) as alternative families.** Still Daniel's (§4A.7). Both signs are tabulated.
+5. **Orientation option (a) vs (b), the calibration of \(a/\ell_P\), and which LHAASO column is primary.** Decided by Daniel on 6 Dec 2026: option (a), strict; R25 (ML (MINOS)) main, R26 (ML (Calibrated)) sensitivity; \(a/\ell_P\) left open, both values reported. Outcome-informed (Pauli M1), disclosed as such; formalisation note v0.3.6 §4.5 records the mode (a) result. This file does not evaluate \(\min_R h(R)\) (the merged mode (a) harness does, `docs/mode-a-harness.md`), and it does not adopt \(a=\ell_P\) or \(a=\sqrt{3}\,\ell_P\). If a grid over \(\mathrm{SO}(3)\) is built later, its covering radius is `covering_radius_rad`, never \(\delta\); the sign-matched statistic and Lipschitz margin are specified in formalisation note v0.3.3 §4.5.
+6. **\(A^+\) vs \(A^-\) as alternative families.** Decided by Daniel on 6 Dec 2026: separate families (§4A.7). Both signs are tabulated.
 7. **Unread sources**, as listed by Curie: Abdo 2009 *Science* (080916C); published PRD/PRL versions in several cases; LHAASO and MAGIC supplementals; Piran & Ofengeim beyond the abstract; Piran & Ofengeim tables. Tab. IV and non-primary cells are in the CSV for inspection, not as the recommended set.
 
 ---
